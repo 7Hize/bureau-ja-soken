@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bureau de Ja Sôken — Le Fil et l'Aiguille</title>
+<meta name="claude:search" content="Espace de travail sombre et minimaliste d'un chercheur de jeu de rôle dans un village ninja. On y tient un journal de bord quotidien, des fiches de recherches, d'expériences et de rapports, des archives, un calendrier et un grand livre qui compile tout. Interface noire et gris foncé avec accents rose et violet, kanji discrets, façon logiciel premium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0B0F;--bg2:#111116;--paper:#0B0B0F;--paper2:#18181F;--surf:#202027;--line:#30303A;--ink:#EAEAEA;--mute:#A1A1AA;--violet:#8064A8;--red:#D879A8;--green:#a58bd0;--grad:linear-gradient(120deg,#b4487f,#D879A8 55%,#e7a3c4);--r:12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.rg{font-family:"Reggae One",serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:.01em}
+.hand{color:var(--mute);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+::selection{background:#D879A855}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;gap:0}
+.side{background:var(--bg2);margin:10px 0 10px 10px;border:1px solid #1f1f27;border-radius:16px;padding:16px 10px;position:sticky;top:10px;height:calc(100vh - 20px);overflow:auto;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 8px 14px;border-bottom:1px solid #1f1f27}
+.brand b{font:22px/1 "Reggae One";color:var(--red);writing-mode:vertical-rl;opacity:.9}
+.brand div{font:16px/1.2 "Reggae One"}
+.brand small{display:block;font:12px Inter;color:var(--mute);margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav a{display:flex;align-items:center;gap:11px;white-space:nowrap;color:var(--mute);text-decoration:none;padding:0 11px;border-radius:10px;min-height:42px;font-size:14.5px;font-weight:500;transition:background .25s,color .25s,box-shadow .25s}
+.nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav a em{margin-left:auto;font:12px "Reggae One";font-style:normal;opacity:.45}
+.nav a:hover{background:#1c1c24;color:#d6d6dc}
+.nav a.on{background:var(--grad);background-size:200% 200%;animation:shine 8s ease infinite;color:#fff;box-shadow:0 0 0 1px #ffffff14 inset,0 6px 22px -6px #D879A880}
+.nav a.on em{opacity:.85}
+.side input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;transition:border-color .2s,box-shadow .2s}
+.side input::placeholder{color:#6f6f78}
+.side input:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 3px #8064A833}
+.side .tools{margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.side .tools button{background:var(--paper2);border:1px solid var(--line);color:#cfcfd6;border-radius:10px;padding:8px 11px;text-align:left;min-height:38px;transition:background .2s,border-color .2s}
+.side .tools button:hover{background:var(--surf);border-color:#3c3c48}
+.status{font-size:12.5px;color:var(--mute);display:flex;gap:7px;align-items:center;padding:4px 4px 0}
+.status i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+.status.db i{background:#7fd1a1;box-shadow:0 0 8px #7fd1a1}.status.local i{background:#e0b35a}.status.err i{background:#e5636b}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;margin:8px;flex-direction:row;flex-wrap:wrap;align-items:center}.brand{border:0;padding:0}.brand b{writing-mode:horizontal-tb}.nav{flex-direction:row;overflow-x:auto;width:100%}.nav a{flex:none}.nav a em{display:none}.side .search{flex:1 1 200px}.side .tools{flex-direction:row;flex-wrap:wrap;margin:0;width:100%}}
+</style>
+<div class="app">
+<nav class="side" aria-label="Navigation du laboratoire">
+ <div class="brand"><b>糸針</b><div>Le Fil et l'Aiguille<small>Laboratoire de Ja Sôken</small></div></div>
+ <div class="nav" id="nav">
+  <a href="#bureau" data-v="bureau"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Le Bureau<em>机</em></a>
+  <a href="#journal" data-v="journal"><svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v14H8a3 3 0 0 1-3-3z"/><path d="M9 9h5M9 13h5"/></svg>Journal de bord<em>日誌</em></a>
+  <a href="#recherches" data-v="recherches"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2l-6-10V3"/><path d="M7 15h10"/></svg>Recherches<em>研究</em></a>
+  <a href="#experiences" data-v="experiences"><svg viewBox="0 0 24 24"><path d="M20 4 6 18M17 3l4 4"/><circle cx="19" cy="5" r=".8"/><path d="M6 18c-2 1-3 2-3 3M9 15c3 1 6-1 6 3s-6 2-8 3"/></svg>Expériences<em>実験</em></a>
+  <a href="#rapports" data-v="rapports"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Rapports<em>報告</em></a>
+  <a href="#archives" data-v="archives"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Archives<em>保管</em></a>
+  <a href="#origines" data-v="origines"><svg viewBox="0 0 24 24"><path d="M12 21V9M12 9c0-3-2-5-5-6M12 9c0-3 2-5 5-6M12 14c-2-1-5-1-7 1M12 14c2-1 5-1 7 1M8 21h8"/></svg>Les Origines<em>起源</em></a>
+  <a href="#calendrier" data-v="calendrier"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier<em>予定</em></a>
+  <a href="#livre" data-v="livre"><svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Grand Livre<em>書</em></a>
+ </div>
+ <div class="search"><input id="gq" type="search" placeholder="Rechercher partout…" aria-label="Recherche globale"></div>
+ <div class="tools">
+  <button id="bExport">Exporter les données (JSON)</button>
+  <button id="bImport">Importer une sauvegarde</button>
+  <input id="fImport" type="file" accept="application/json,.json" hidden>
+  <div class="status" id="status"><i></i><span>Ouverture des archives…</span></div>
+ </div>
+</nav>
+<main>
+<style>
+main{padding:10px 10px 40px 14px}
+.scene{--glow:rgba(216,121,168,.30);--glow2:rgba(216,121,168,.13);position:relative;border-radius:16px;overflow:hidden;background:#0B0B0F;border:1px solid #1f1f27;max-width:1240px;margin:0 auto;touch-action:pan-y}
+.px{position:relative;height:clamp(300px,48vh,470px);overflow:hidden;isolation:isolate}
+.px img{position:absolute;display:block;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.lb{inset:-7%;width:114%;height:114%;object-fit:cover;object-position:center 40%;z-index:0}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#0B0B0Ff0 0%,#0B0B0Fb3 30%,#0B0B0F33 55%,transparent 70%),linear-gradient(0deg,#0B0B0F 0%,#0B0B0F00 32%)}
+.lf{z-index:3;top:auto;bottom:-8%;left:36%;right:auto;width:64%;height:158%;max-width:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 8px var(--glow)) drop-shadow(0 0 26px var(--glow2)) drop-shadow(0 24px 30px rgba(0,0,0,.7));transition:filter .6s}
+.bloom{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 40% 58% at 68% 45%,var(--glow2,transparent),transparent 72%);will-change:transform;transition:background .6s}
+.lf.def{top:auto;left:auto;right:-6%;bottom:-12%;width:auto;height:126%}
+
+.plaque{position:absolute;left:clamp(16px,3vw,34px);bottom:clamp(14px,2.6vw,26px);z-index:4;max-width:min(440px,46%)}
+.plaque h1{font-size:clamp(30px,4.4vw,50px);text-shadow:0 2px 20px #000}
+.plaque p{margin:6px 0 0;color:#d4d4da;font-size:14.5px;text-shadow:0 1px 10px #000}
+.plaque .proj{color:#fff;font-weight:600}
+#bnBtns{position:absolute;top:12px;left:12px;z-index:5}
+#bnBtns .btn{background:#0B0B0Fb3;backdrop-filter:blur(6px)}
+@media(max-width:700px){.px{height:300px}.lf{left:0;right:auto;width:100%;height:150%}.lf.def{right:-30%;height:92%;left:auto;width:auto}.plaque{position:static;max-width:none;padding:16px 18px}}
+</style>
+<section class="scene" id="scene">
+<div class="px" id="px">
+ <img class="lb" id="layBg" src="fond.jpg" alt="Paysage rouge et noir en arrière-plan">
+ <div class="shade"></div>
+ <div class="bloom" id="bloom"></div>
+ <img class="lf" id="layFg" src="personnage.webp" alt="Shinobi au premier plan sur un grand oiseau blanc">
+</div>
+<div class="row" id="bnBtns"><button class="btn ghost sm" id="bBg">Changer le fond</button><button class="btn ghost sm" id="bFg">Changer le premier plan</button><button class="btn ghost sm" id="bLayReset" hidden>Images d’origine</button></div>
+<div class="plaque"><h1>Le Bureau</h1><p>Laboratoire « Le Fil et l'Aiguille » · Directeur : Ja Sôken · Konohagakure</p><p>Projet en cours : <span class="proj" id="plProj">—</span></p></div>
+</section>
+<style>
+#view{padding:clamp(16px,2.6vw,30px) clamp(4px,1.6vw,20px);max-width:1240px;margin:0 auto}
+#view.enter>*{animation:up .35s ease both}#view.enter>*:nth-child(2){animation-delay:.04s}#view.enter>*:nth-child(3){animation-delay:.08s}#view.enter>*:nth-child(4){animation-delay:.12s}#view.enter>*:nth-child(n+5){animation-delay:.16s}
+#view a{color:var(--red);text-decoration:none;border-bottom:1px solid #D879A844;transition:border-color .2s,color .2s}#view a:hover{color:#f0b2d0;border-color:var(--red)}
+.vh{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.vh h2{font-size:clamp(26px,3.4vw,38px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.vh h2 small{font-size:.42em;color:var(--mute);opacity:.7}
+.vh p{margin:6px 0 0;color:var(--mute);font-size:14.5px}
+.btn{background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:42px;font-weight:600;font-size:14.5px;transition:transform .15s,background .2s,border-color .2s,box-shadow .25s}
+.btn:hover{background:#292932;border-color:#41414d}.btn:active{transform:scale(.97)}
+.btn.red{background:var(--grad);background-size:200% 200%;border-color:transparent;color:#fff;box-shadow:0 6px 20px -8px #D879A8aa}
+.btn.red:hover{background-position:100% 50%;box-shadow:0 8px 26px -6px #D879A8cc}
+.btn.ghost{background:#14141a;color:#d6d6dc}
+.btn.sm{padding:0 12px;min-height:36px;font-size:13.5px;border-radius:9px}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--paper2);border:1px solid #26262f;border-radius:var(--r);padding:20px;box-shadow:0 10px 30px -18px #000}
+.split{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:6px;max-height:75vh;overflow:auto;padding-right:4px}
+.li{display:block;width:100%;text-align:left;background:var(--bg2);border:1px solid #23232b;padding:11px 13px;border-radius:10px;transition:background .2s,border-color .2s,box-shadow .25s}
+.li:hover{background:#17171e;border-color:#33333d}
+.li.on{background:linear-gradient(120deg,#D879A82a,#8064A81a);border-color:#D879A866;box-shadow:0 0 18px -8px #D879A8}
+.li b{display:block;font-weight:600}.li small{color:var(--mute);font-size:12.5px}
+.chip{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);background:#14141a;color:#cfcfd6;white-space:nowrap}
+.chip.red{border-color:#D879A855;color:#efa9ca;background:#D879A812}.chip.green{border-color:#8064A866;color:#c3b0e6;background:#8064A814}
+.demo{display:inline-block;font:600 11px Inter;color:#e7c6ff;background:#8064A838;border:1px solid #8064A866;padding:1px 8px;border-radius:20px;letter-spacing:.03em}
+.bar{height:6px;background:#26262f;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grad)}
+.fields{display:grid;gap:16px}
+.f h4{margin:0 0 4px;font:600 12.5px Inter;color:var(--mute);text-transform:none;letter-spacing:.02em}
+.f div{white-space:pre-wrap}
+.empty{color:#7a7a84;font-style:italic}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.flt input,.flt select,select.btn{padding:0 12px;border:1px solid var(--line);background:var(--bg2);border-radius:10px;font-size:16px;min-height:42px;color:var(--ink)}
+.flt input{flex:1 1 180px}.flt input:focus,.flt select:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 3px #8064A833}
+.rich img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.rich table{border-collapse:collapse;width:100%;margin:8px 0}.rich td,.rich th{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+.rich .annot{color:var(--red);font-style:italic}
+.rich h2{font-size:22px;margin:16px 0 6px}.rich h3{font-size:18px;margin:14px 0 4px;color:#f3f3f5}
+.wrapbox{contain:paint;overflow:auto}
+</style>
+<div id="view"></div>
+</main>
+</div>
+<style>
+.modal{position:fixed;inset:0;background:#05050899;backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding:clamp(0px,3vw,32px);z-index:50;overflow:auto}
+.modal.on{display:flex}
+.modal.on .sheet{animation:up .25s ease both}
+.sheet{background:var(--bg2);color:var(--ink);width:min(900px,100%);border:1px solid var(--line);box-shadow:0 30px 80px -20px #000;padding:clamp(18px,3vw,30px);border-radius:16px}
+.sheet h3{font-size:24px;margin-bottom:16px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.form label{display:flex;flex-direction:column;gap:6px;font:600 12.5px Inter;color:var(--mute)}
+.form .w{grid-column:1/-1}
+.form input,.form select,.form textarea{font:16px Inter;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;transition:border-color .2s,box-shadow .2s}
+.form input:focus,.form select:focus,.form textarea:focus,.ed:focus{outline:0;border-color:var(--violet);box-shadow:0 0 0 3px #8064A833}
+.form ::placeholder{color:#6f6f78}
+.form textarea{min-height:84px;resize:vertical}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;font:14.5px Inter;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-height:150px;overflow:auto}
+.chk label{flex-direction:row;align-items:center;font:inherit;color:inherit;gap:6px}
+.chk input{accent-color:#D879A8}
+.tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line);border-bottom:0;background:#14141a;border-radius:10px 10px 0 0}
+.tb button{background:var(--surf);border:1px solid var(--line);border-radius:7px;min-width:36px;min-height:34px;font-size:13px;padding:0 9px;transition:background .2s}
+.tb button:hover{background:#2c2c36}
+.ed{min-height:200px;max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:12px 14px;border-radius:0 0 10px 10px;font:15.5px/1.65 Inter;color:var(--ink)}
+.imgs{display:flex;flex-wrap:wrap;gap:8px}.imgs figure{margin:0;position:relative}.imgs img{width:110px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.imgs figure button{position:absolute;top:4px;right:4px;background:#000b;color:#fff;border:0;border-radius:6px;font-size:12px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:20px}
+.count{font-size:13px;color:var(--mute)}.count.over{color:#ff8fa8;font-weight:600}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d1d25;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:12px;display:none;z-index:60;max-width:90vw;box-shadow:0 10px 30px #000a;animation:up .2s ease}
+input[type=checkbox]{accent-color:#D879A8}
+@media(max-width:640px){.form{grid-template-columns:1fr}}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--paper2);border:1px solid #26262f;border-radius:var(--r);padding:16px 18px;transition:border-color .25s,transform .25s}
+.stat:hover{border-color:#3a3a46;transform:translateY(-2px)}
+.stat b{display:block;font:32px/1 "Reggae One";color:#fff}.stat span{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.card h3{font-size:19px;margin-bottom:12px;display:flex;gap:10px;align-items:baseline}.card h3 small{font:13px "Reggae One";color:var(--mute);opacity:.6}
+.rgl a{font-family:"Reggae One";font-size:14px;line-height:1.35;letter-spacing:.01em;border-bottom:0!important;color:#ececf0!important}
+.rgl a:hover{color:#f0b2d0!important}
+.act.rgl li{align-items:center;gap:12px}
+.act.rgl li>span:first-child{flex:1;min-width:0}
+.act.rgl li small.empty{display:block;font-style:normal;font-size:11.5px;color:#8b8b95;margin-top:2px}
+.act.rgl li .hand{flex:none;font-size:12px;color:#8b8b95;white-space:nowrap}
+.note b{font-weight:600;color:#ececf0}
+.act{list-style:none;margin:0;padding:0}.act li{padding:9px 0;border-bottom:1px solid #24242c;display:flex;gap:10px;justify-content:space-between;align-items:center}.act li:last-child{border:0}
+.act.rgl li,.act.rgl li:last-child{background:#14141a;border:1px solid #24242c;border-left:2px solid var(--red);border-radius:8px;padding:9px 12px;margin:0 0 8px;transition:border-color .2s,background .2s}
+.act.rgl li:hover{background:#17171e;border-color:#33333d;border-left-color:var(--red)}
+.note{font-size:13.5px;line-height:1.5;color:#d4d4da;background:#14141a;border:1px solid #24242c;border-left:2px solid var(--red);border-radius:8px;padding:10px 12px;margin:0 0 8px}
+.page{background:var(--paper2);border:1px solid #26262f;border-radius:var(--r);padding:clamp(20px,4vw,40px);position:relative;box-shadow:0 20px 50px -30px #000}
+.page::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--red),var(--violet))}
+.page .pn{position:absolute;top:16px;right:20px;font:12px "Reggae One";color:var(--mute);opacity:.7}
+.page .dt{font-size:13px;color:var(--red);font-weight:600;letter-spacing:.02em}
+.page h2{font-size:clamp(24px,3.2vw,34px);margin:6px 0 20px}
+.page .f{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #24242c}.page .f:last-child{border:0}
+.pager{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+.doc{background:#121218;border:1px solid #26262f;border-radius:var(--r);padding:clamp(20px,4vw,42px);max-width:820px;box-shadow:0 20px 50px -30px #000}
+.doc .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap}
+.doc .hd .rg{font-size:20px}.doc .hd small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.doc .id{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;font-size:14px;margin-bottom:20px;padding:12px 14px;background:#0e0e13;border:1px solid #23232b;border-radius:10px}
+.doc .id span{color:var(--mute);font-size:12px;display:block}
+.stamp{border:1px solid #D879A877;color:#efa9ca;background:#D879A812;font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:20px;align-self:center}
+.doc h4{font:17px "Reggae One";margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid #26262f;color:#f3f3f5}
+.sign{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:28px;padding-top:16px;border-top:1px solid #26262f}
+.sign .s{font:20px "Reggae One"}
+.hanko{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--red);color:var(--red);display:grid;place-items:center;font:20px/1 "Reggae One";box-shadow:0 0 16px -6px var(--red)}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.rc{background:var(--paper2);border:1px solid #26262f;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;border-radius:var(--r);transition:border-color .25s,transform .25s,box-shadow .25s}
+.rc:hover{border-color:#3a3a46;transform:translateY(-2px)}
+.rc.on{border-color:#D879A877;box-shadow:0 0 24px -10px var(--red)}
+.rc h3{font-size:18px}
+.acard{background:var(--paper2);border:1px solid #26262f;text-align:left;padding:0;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;transition:border-color .25s,transform .25s}
+.acard:hover{border-color:#3a3a46;transform:translateY(-2px)}
+.acard .th{height:118px;background:radial-gradient(circle at 30% 20%,#8064A822,#14141a 70%);display:grid;place-items:center;font:38px "Reggae One";color:#ffffff40;overflow:hidden}
+.acard .th img{width:100%;height:100%;object-fit:cover}
+.acard div.b{padding:11px 13px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:12px;font-weight:600;text-align:center;color:var(--mute);padding-bottom:4px}
+.cal button{min-height:84px;background:var(--bg2);border:1px solid #23232b;text-align:left;padding:5px;display:flex;flex-direction:column;gap:2px;font-size:11.5px;overflow:hidden;border-radius:8px;transition:background .2s,border-color .2s}
+.cal button:hover{border-color:#3a3a46}
+.cal button.out{opacity:.35}.cal button.td{border-color:var(--violet)}.cal button.sel{background:linear-gradient(140deg,#D879A830,#8064A820);border-color:#D879A877}
+.cal button i{font-style:normal;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid var(--mute);padding-left:4px;color:#cfcfd6}
+.cal i.t-exp{border-color:var(--red)}.cal i.t-jr{border-color:var(--violet)}.cal i.t-rp{border-color:#e0b35a}
+.tl{display:flex;flex-direction:column;gap:8px}
+.wk{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;background:var(--bg2);border:1px solid #23232b;padding:12px 14px;border-radius:10px;position:relative}
+.wk.now{border-color:#D879A877;box-shadow:0 0 20px -10px var(--red)}.wk.past{opacity:.75}
+.wk b{font:16px "Reggae One"}
+@media(max-width:600px){.wk{grid-template-columns:1fr}.cal button{min-height:54px}.cal button i{display:none}.cal button.has::after{content:"•";color:var(--red);font-size:20px}}
+.book{max-width:860px;margin:0 auto}
+.cover{background:#0e0e13;color:var(--ink);padding:clamp(32px,6vw,72px) clamp(20px,5vw,60px);border:1px solid #26262f;border-radius:16px;text-align:center;position:relative;overflow:hidden;min-height:420px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.cover::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,#ffffff0d 79px 80px),radial-gradient(ellipse at 50% 0%,#D879A81c,transparent 60%)}
+.cover>*{position:relative}
+.cover .k{font:clamp(56px,11vw,110px)/1 "Reggae One";background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover h2{font-size:clamp(28px,4.4vw,44px)}.cover p{font-size:15px;color:var(--mute);margin:0}
+.cover .thread{position:absolute;left:12%;right:12%;bottom:36px;height:1px;background:linear-gradient(90deg,transparent,var(--red),var(--violet),transparent)}
+.toc{list-style:none;padding:0;margin:0}.toc li{display:flex;gap:8px;padding:5px 0;font-size:14.5px}.toc li::before{content:"";order:2;flex:1;border-bottom:1px dotted #3a3a46;margin-bottom:6px}.toc li span:last-child{order:3;color:var(--mute)}
+.toc li.ch{font:16px "Reggae One";margin-top:10px}
+.bpage{margin-top:18px}
+.chap{text-align:center;padding:40px 0 12px}.chap h3{font-size:clamp(24px,3.6vw,34px)}.chap small{font-size:12px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.kind{font-size:12px;color:var(--red);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.ocards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.oc{position:relative;overflow:hidden;text-align:left;background:linear-gradient(160deg,#16161d,#101015);border:1px solid #26262f;border-radius:16px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:10px;min-height:280px;transition:border-color .25s,transform .25s,box-shadow .25s}
+.oc:hover{border-color:#D879A866;transform:translateY(-3px);box-shadow:0 14px 40px -20px #D879A8}
+.oc .okj{position:absolute;right:14px;top:10px;writing-mode:vertical-rl;font:54px/1 "Reggae One";color:#ffffff12}
+.oc .onum{font:34px/1 "Reggae One";color:var(--red)}
+.oc h3{font-size:20px;margin-top:auto;max-width:85%}.oc p{margin:0;color:var(--mute);font-size:14px}
+.oconf{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c3b0e6;font-weight:600}
+.odoc{background:#111116;border:1px solid #26262f;border-radius:16px;padding:clamp(20px,4vw,44px);box-shadow:0 20px 50px -30px #000}
+.ocov{display:flex;gap:clamp(16px,3vw,30px);align-items:flex-start;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.ocov>div:nth-child(2){flex:1}
+.ocov .okj{writing-mode:vertical-rl;font:clamp(44px,7vw,74px)/1 "Reggae One";background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+.ocov h2{font-size:clamp(24px,3.4vw,36px);margin:6px 0 16px}
+.ocov .id{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px;font-size:14px;padding:12px 14px;background:#0e0e13;border:1px solid #23232b;border-radius:10px}
+.ocov .id span{color:var(--mute);font-size:12px;display:block}
+.oport{width:clamp(110px,16vw,180px);aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none}
+.otoc{background:#0e0e13;border:1px solid #23232b;border-radius:12px;padding:14px 16px;margin-bottom:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.otoc h4{grid-column:1/-1;margin:0;font:15px "Reggae One"}
+.otoc b{display:block;font-size:12px;color:var(--red);font-weight:600;margin-bottom:4px}
+.otl{display:block;background:none;border:0;padding:2px 0 2px 14px;text-align:left;color:#a9a9b2;font-size:13px;position:relative}
+.otl::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;border:1px solid #55555f}
+.otl.ok{color:#e4e4ea}.otl.ok::before{background:var(--red);border-color:var(--red)}
+button.otl:hover{color:#f0b2d0}
+.og{font-size:21px;margin:30px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.os{background:#15151b;border:1px solid #23232b;border-radius:12px;padding:14px 16px;margin-bottom:10px;scroll-margin-top:20px}
+.osh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.osh h4{margin:0;font:16px "Reggae One"}
+.oann{margin-top:10px;padding:8px 12px;border-left:2px solid var(--violet);background:#8064A814;border-radius:6px;color:#d6c8f0;font-size:14px;font-style:italic}
+.ohist{margin-top:26px;background:#0e0e13;border:1px solid #23232b;border-radius:10px;padding:10px 14px}
+.ohist summary{cursor:pointer;color:var(--mute);font-size:14px}
+.ohist ul{list-style:none;padding:0;margin:10px 0 0}.ohist li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #1f1f27;font-size:13.5px}
+@media(max-width:600px){.ocov{flex-wrap:wrap}.ocov .okj{writing-mode:horizontal-tb}}
+body.ro [data-new],body.ro [data-edit],body.ro [data-del],body.ro [data-mkrep],body.ro [data-or-sec],body.ro [data-or-add],body.ro [data-or-head],body.ro #bnBtns,body.ro #bImport,body.ro #rmDemo,body.ro #bCover{display:none!important}
+.hits section{margin-bottom:20px}.hits h3{font-size:18px;margin-bottom:6px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
