@@ -245,13 +245,28 @@ function vRapports(){
  <div class="split"><div class="list">${L.map(x=>`<button class="li ${cur&&cur.id===x.id?'on':''}" data-sel="reports|${esc(x.id)}"><small>Dossier n°${esc(x.dossier||'?')} · ${esc(x.classification||'')} · ${esc(x.status||'')}</small><b>${esc(x.title||'Sans titre')}</b>${x.demo?'<span class="demo">SPÉCIMEN</span>':''}</button>`).join('')||'<p class="empty">Aucun rapport.</p>'}</div>
  <div>${cur?docHTML(cur)+`<div class="row" style="margin-top:12px"><button class="btn sm" data-edit="reports|${esc(cur.id)}">Modifier</button><button class="btn ghost sm" data-exprep="${esc(cur.id)}">Exporter (imprimable / PDF)</button><button class="btn ghost sm" data-del="reports|${esc(cur.id)}">Supprimer</button><span class="count ${repLen(cur)>4000?'over':''}">${repLen(cur).toLocaleString('fr-FR')} / 4 000 caractères</span></div>`:''}</div></div>`}
 function docHTML(r){const ex=get('experiments',r.experimentId),rs=get('research',r.researchId)||get('research',ex?.researchId);
- return `<article class="doc"><div class="hd"><div><div class="rg">Archives scientifiques — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille »</small></div><div class="stamp">${esc(r.classification||'Interne')}</div></div>
- <h2 style="font-size:clamp(24px,3.4vw,34px);margin-bottom:12px">Rapport n°${esc(r.dossier||'—')} — ${esc(r.title||'')}${demoB(r)}</h2>
- <div class="id"><div><span>Chercheur</span>Ja Sôken</div><div><span>Date</span>${esc(fd(r.date))}</div><div><span>Expérience</span>${ex?esc(T('experiments',ex)):'—'}</div><div><span>Projet</span>${rs?esc(rs.name):'—'}</div><div><span>Statut</span>${esc(r.status||'—')}</div></div>
- ${r.body?`<div class="wrapbox rich">${clean(r.body)}</div>`:''}
- ${r.observations?`<h4>Observations</h4><div style="white-space:pre-wrap">${esc(r.observations)}</div>`:''}
- ${r.conclusion?`<h4>Conclusion</h4><div style="white-space:pre-wrap">${esc(r.conclusion)}</div>`:''}
- <div class="sign"><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
+ const sec=(n,k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${n}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
+ const cut=(v,n)=>{v=String(v||'').replace(/\s+/g,' ').trim();return v.length>n?v.slice(0,n).replace(/\s\S*$/,'')+'…':v};
+ const pre=v=>`<div class="rr-p">${esc(v)}</div>`;
+ const len=repLen(r),pc=Math.min(100,Math.round(len/40));
+ const jr=ex?S.journal.filter(j=>(j.experimentIds||[]).includes(ex.id)).sort(byDate):[];
+ const docs=rs?S.archives.filter(a=>a.researchId===rs.id&&a.date&&r.date&&a.date<=r.date).sort(byDate).slice(0,4):[];
+ const sib=S.reports.filter(x=>x.id!==r.id&&ex&&x.experimentId===ex.id);
+ const n=String(r.dossier||'—');const hasB=!!(r.body&&(plain(r.body).trim()||/<img|<table/.test(r.body)));
+ let si=1;const R=['I','II','III','IV','V','VI','VII','VIII'];const N=()=>R[si++-1];
+ return `<article class="doc rp">
+ <div class="hd"><div><div class="rg">Archives scientifiques — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille » · Dossier n°${esc(n)}</small></div><div class="stamp">${esc(r.classification||'Interne')}</div></div>
+ <div class="rp-top"><div class="rp-no"><i>報</i><b>${esc(n)}</b><small>dossier</small></div><div><span class="rp-k">Rapport scientifique</span><h2 class="rr-t">${esc(r.title||'Sans titre')}${demoB(r)}</h2>${ex?`<p class="rp-sub">Rédigé à la suite de l’expérience ${link('experiences','experiments',ex)}</p>`:''}</div></div>
+ <div class="id"><div><span>Chercheur</span>Ja Sôken</div><div><span>Date</span>${esc(fd(r.date))||'—'}</div><div><span>Expérience</span>${ex?esc(ex.num?'n°'+ex.num:T('experiments',ex)):'—'}</div><div><span>Programme</span>${rs?esc(rs.name):'—'}</div><div><span>Statut</span>${esc(r.status||'—')}</div><div><span>Classification</span>${esc(r.classification||'Interne')}</div></div>
+ <div class="rp-len"><span>Longueur du rapport</span><div class="bar"><i style="width:${pc}%"></i></div><b class="${len>4000?'over':''}">${len.toLocaleString('fr-FR')} / 4 000 caractères</b></div>
+ ${!hasB&&ex&&(ex.objective||ex.hypothesis)?sec(N(),'経緯','Contexte de l’expérience',`<div class="rp-ctx">${ex.objective?`<div><h5>Objectif</h5><p>${esc(cut(ex.objective,320))}</p></div>`:''}${ex.hypothesis?`<div><h5>Hypothèse</h5><p>${esc(cut(ex.hypothesis,320))}</p></div>`:''}</div>`):''}
+ ${hasB?sec(N(),'本文','Compte rendu',`<div class="wrapbox rich">${clean(r.body)}</div>`):''}
+ ${!hasB&&ex&&ex.results?sec(N(),'結果','Résultats consignés',`<div class="rr-res"><p>${esc(ex.results)}</p>${ex.anomalies?`<p class="rr-an">Anomalie : ${esc(ex.anomalies)}</p>`:''}</div>`):''}
+ ${r.observations?sec(N(),'所見','Observations',pre(r.observations)):''}
+ ${r.conclusion?sec(N(),'結論','Conclusion',`<div class="rp-concl">${esc(r.conclusion)}</div>`):''}
+ ${!hasB&&ex&&ex.next?sec(N(),'次','Suite prévue',`<p class="rr-nx rp-next">→ ${esc(ex.next)}</p>`):''}
+ ${jr.length||docs.length||sib.length?sec(N(),'資料','Pièces jointes au dossier',`<div class="rr-docs">${jr.length?`<div><h5>Journées</h5>${jr.map(x=>`<p>${link('journal','journal',x)}</p>`).join('')}</div>`:''}${docs.length?`<div><h5>Documents d’archives</h5>${docs.map(x=>`<p>${link('archives','archives',x)}</p>`).join('')}</div>`:''}${sib.length?`<div><h5>Autres rapports</h5>${sib.map(x=>`<p>${link('rapports','reports',x)}</p>`).join('')}</div>`:''}</div>`):''}
+ <div class="sign rp-sign"><span class="rp-dist">Exemplaire unique · ne quitte pas le laboratoire</span><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
 
 /* --- Archives --- */
 function vArchives(){
@@ -392,8 +407,9 @@ async function saveFile(name,data,mime){
  $('#sheet').innerHTML=`<h3>Copier le contenu</h3><p>Le téléchargement n’est pas disponible ici. Copie ce contenu et colle-le dans un fichier nommé <b>${esc(name)}</b>.</p><textarea id="cpT" style="width:100%;min-height:240px;font:13px monospace" readonly></textarea><div class="foot"><span></span><div class="row"><button class="btn ghost" id="cpX">Fermer</button><button class="btn red" id="cpC">Copier</button></div></div>`;
  $('#cpT').value=data;$('#modal').classList.add('on');$('#cpX').onclick=closeModal;$('#cpC').onclick=async()=>{try{await navigator.clipboard.writeText(data);toast('Copié.')}catch(e){$('#cpT').select();toast('Sélectionne le texte et copie-le (Ctrl+C).')}}}
 function absUrls(h){return h.replace(/(src|href)="\/_blob\//g,'$1="'+location.origin+'/_blob/')}
-function printDoc(title,inner){const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
- return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${css}
+let PCSS='';fetch('parchemin.css').then(r=>r.ok?r.text():'').then(x=>{PCSS=x.replace(/url\(fonts\//g,'url('+new URL('fonts/',location.href).href)}).catch(()=>{});
+function printDoc(title,inner){const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n')+'\n'+PCSS+'\n.doc,.page,.odoc,.card{transform:none!important}';
+ return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=Shippori+Mincho:wght@500;700;800&family=Yuji+Syuku&family=Caveat:wght@500;700&display=swap" rel="stylesheet"><style>${css}
 :root{color-scheme:dark}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:24px}.cover::before{display:none}.page,.doc{box-shadow:none}.bpage,.doc{break-inside:avoid-page}.chap{break-before:page}.cover{break-after:page}@media print{body{padding:0}@page{margin:16mm}}</style></head><body><p style="font:13px sans-serif;color:#A1A1AA" class="noprint">Pour obtenir un PDF : Fichier → Imprimer → Enregistrer au format PDF.</p><style>@media print{.noprint{display:none}}</style>${absUrls(inner)}</body></html>`}
 function exportJSON(){const o={app:'bureau-ja-soken',version:1,exportedAt:new Date().toISOString(),meta:META};COLS.forEach(c=>o[c]=S[c]);saveFile('bureau-ja-soken-'+today()+'.json',JSON.stringify(o,null,1),'application/json')}
 async function importJSON(file){let o;try{o=JSON.parse(await file.text())}catch(e){toast('Fichier illisible.');return}
