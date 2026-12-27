@@ -797,3 +797,11 @@ body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
 .rr-tab tr:nth-child(even) td{background:#5a432e33!important}
 .doc table td,.rich td{background:#5a432e1f}
 .rr-tab td:first-child{background:#2c2018!important;color:#fff3e3!important;text-align:center;border-color:#5a432e!important}
+/* numéros : plus de colonne marron, pastille rouge à la place */
+.rr-tab td:first-child{background:transparent!important;color:inherit!important;border-color:#6e5a3e66!important;padding:8px 6px}
+.rr-tab tr:nth-child(even) td:first-child{background:transparent!important}
+.rr-tab td:first-child{font-size:0}
+.rr-tab td:first-child::before{content:attr(data-n)}
+.rr-tab td.rr-num{font-size:inherit}
+.rr-tab td.rr-num::before{content:none}
+.rr-num span{display:inline-block;min-width:44px;padding:4px 8px;background:var(--verm);color:#fff;font:800 15px Inter;text-align:center;transform:rotate(-3deg);box-shadow:0 2px 3px -1px #0008}
