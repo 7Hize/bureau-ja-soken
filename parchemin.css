@@ -777,3 +777,11 @@ body{font-size:15.5px}
 .cd-ro{display:none}
 body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
 .cd-empty{margin:20px 0;text-align:center;font:700 24px Caveat,cursive;color:var(--p-mute)}
+/* titre du mois : sans encadré */
+.calm{background:none;box-shadow:none;transform:none;padding:0;gap:14px}
+.calm i{font-size:18px;padding:6px 8px;box-shadow:0 3px 5px -2px #0008}
+.calm b{font-size:30px;color:var(--p-ink);letter-spacing:.01em}
+.calm span{display:block;margin-top:3px;color:var(--verm);font-size:12.5px;letter-spacing:.32em}
+.calday~*,.card .row:has(.calm){align-items:center}
+.card .row:has(.calm){padding-bottom:12px;margin-bottom:14px!important;border-bottom:2px solid var(--p-ink2)}
+#calP,#calN{width:42px;height:42px;padding:0;justify-content:center;font-size:18px}
