@@ -176,9 +176,45 @@ function vRecherches(){
  const cur=get('research',ui.sel.research)||L[0];
  return `${head('Recherches','研究 · kenkyū','Chaque projet scientifique de Ja Sôken a sa fiche.','<button class="btn red" data-new="research">Nouvelle recherche</button>')}
  <div class="rcards">${L.map(r=>`<button class="rc ${cur&&cur.id===r.id?'on':''}" data-sel="research|${esc(r.id)}"><h3>${esc(r.name)}</h3><span class="row"><span class="chip ${r.status==='Terminé'?'green':r.status==='Abandonné'?'':'red'}">${esc(r.status||'—')}</span>${r.demo?'<span class="demo">SPÉCIMEN</span>':''}</span><div class="bar"><i style="width:${+r.progress||0}%"></i></div><small class="empty">Depuis le ${esc(fd(r.startDate))} · ${S.experiments.filter(e=>e.researchId===r.id).length} expérience(s)</small></button>`).join('')||'<p class="empty">Aucune recherche.</p>'}</div>
- ${cur?`<div class="card" style="margin-top:18px">${detailHead('research',cur,`<button class="btn sm ghost" data-new="experiments" data-pre="researchId|${esc(cur.id)}">+ Expérience liée</button>`)}
- <div class="fields">${fieldBlock('Domaines scientifiques',cur.domains)}${fieldBlock('Description',cur.description)}${fieldBlock('Objectifs',cur.objectives)}${fieldBlock('Hypothèses',cur.hypotheses)}${fieldBlock('Phases',cur.phases)}${richBlock('Notes et documents',cur.notes)}
- ${assoc('Expériences associées','experiments','experiences',e=>e.researchId===cur.id)}${assoc('Rapports associés','reports','rapports',e=>e.researchId===cur.id||get('experiments',e.experimentId)?.researchId===cur.id)}${assoc('Documents associés','archives','archives',e=>e.researchId===cur.id)}${assoc('Journées liées','journal','journal',e=>(e.researchIds||[]).includes(cur.id))}</div></div>`:''}`}
+ ${cur?`<div class="rrbar">${detailHead('research',cur,`<button class="btn sm ghost" data-new="experiments" data-pre="researchId|${esc(cur.id)}">+ Expérience liée</button>`)}</div>${researchReport(cur,L)}`:''}`}
+function researchReport(r,L){
+ const ord=[...S.research].sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||'')),no='R-'+String(ord.indexOf(r)+1).padStart(3,'0');
+ const ex=S.experiments.filter(e=>e.researchId===r.id).sort((a,b)=>String(a.num||'').localeCompare(String(b.num||''),'fr',{numeric:true}));
+ const done=ex.filter(e=>DONE.includes(e.status)),plan=ex.filter(e=>!DONE.includes(e.status));
+ const reps=S.reports.filter(x=>x.researchId===r.id||get('experiments',x.experimentId)?.researchId===r.id).sort(byDate);
+ const docs=S.archives.filter(x=>x.researchId===r.id).sort(byDate),jr=S.journal.filter(j=>(j.researchIds||[]).includes(r.id)).sort(byDate);
+ const pr=Math.max(0,Math.min(100,+r.progress||0)),wk=Math.max(1,+r.weeks||6),s=pd(r.startDate),t=today();
+ const cw=s?Math.floor((new Date()-s)/(7*864e5))+1:0;
+ const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const ph=lines(r.phases),obj=lines(r.objectives),hyp=lines(r.hypotheses);
+ const sec=(n,k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${n}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
+ const cut=(v,n)=>{v=String(v||'').replace(/\s+/g,' ').trim();return v.length>n?v.slice(0,n).replace(/\s\S*$/,'')+'…':v};
+ const last=[...done].sort(byDate).slice(0,3);
+ const weeks=[];for(let w=0;w<Math.max(wk,ph.length);w++){const a=s?ymd(addD(s,7*w)):'',b=s?ymd(addD(s,7*w+6)):'';const st=!s?'':t>b?'past':t>=a?'now':'';
+  const n=ex.filter(e=>e.date&&a&&e.date>=a&&e.date<=b).length;
+  weeks.push(`<li class="${st}"><span class="rr-w">S${w+1}</span><div><b>${esc(ph[w]||'Semaine '+(w+1))}</b><small>${s?esc(fds(a))+' → '+esc(fds(b)):''}${n?' · '+n+' expérience'+(n>1?'s':''):''}${st==='now'?' · <em>en cours</em>':st==='past'?' · close':''}</small></div></li>`)}
+ return `<article class="doc rr">
+ <div class="hd"><div><div class="rg">Archives scientifiques — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille » · Rapport de recherche ${no}</small></div><div class="stamp">${esc(r.status||'—')}</div></div>
+ <h2 class="rr-t">${esc(r.name)}${demoB(r)}</h2>
+ ${r.domains?`<p class="rr-dom">${lines(String(r.domains).replace(/[,;·]/g,'\n')).map(d=>`<span class="chip">${esc(d)}</span>`).join(' ')}</p>`:''}
+ <div class="id"><div><span>Chercheur</span>Ja Sôken</div><div><span>Ouverture</span>${esc(fd(r.startDate))||'—'}</div><div><span>Durée prévue</span>${wk} semaines</div><div><span>Semaine en cours</span>${s?(cw<1?'pas encore commencée':Math.min(cw,wk)+' / '+wk+(cw>wk?' (prolongée)':'')):'—'}</div><div><span>Statut</span>${esc(r.status||'—')}</div><div><span>Dossier</span>${no}</div></div>
+ <div class="rr-kpi">
+  <div class="rr-g" style="--pc:${pr}%"><b>${pr}%</b><small>progression</small></div>
+  <div class="rr-k"><b>${done.length}</b><span>expérience${done.length>1?'s':''} réalisée${done.length>1?'s':''}</span></div>
+  <div class="rr-k"><b>${plan.length}</b><span>prévue${plan.length>1?'s':''} ou en cours</span></div>
+  <div class="rr-k"><b>${reps.length}</b><span>rapport${reps.length>1?'s':''}</span></div>
+  <div class="rr-k"><b>${docs.length}</b><span>document${docs.length>1?'s':''}</span></div>
+  <div class="rr-k"><b>${jr.length}</b><span>journée${jr.length>1?'s':''} liée${jr.length>1?'s':''}</span></div>
+ </div>
+ ${sec('I','概要','Résumé du programme',r.description?`<div class="rr-p">${esc(r.description)}</div>`:'')}
+ ${sec('II','目的','Objectifs',obj.length?`<ol class="rr-ol">${obj.map(o=>`<li>${esc(o.replace(/^[-•\d.)\s]+/,''))}</li>`).join('')}</ol>`:'')}
+ ${sec('III','仮説','Hypothèses de travail',hyp.length?`<div class="rr-h">${hyp.map((h,i)=>`<div><span>H${i+1}</span>${esc(h.replace(/^[-•\s]+/,''))}</div>`).join('')}</div>`:'')}
+ ${sec('IV','工程','Plan de travail',`<ol class="rr-tl">${weeks.join('')}</ol>`)}
+ ${sec('V','実験','Registre des expériences',ex.length?`<div class="wrapbox"><table class="rr-tab"><tr><th>N°</th><th>Expérience</th><th>Date</th><th>Statut</th><th>Conclusion</th></tr>${ex.map(e=>`<tr><td>${esc(e.num||'?')}</td><td>${link('experiences','experiments',e).replace(esc(T('experiments',e)),esc(e.name||'Sans nom'))}</td><td>${esc(fds(e.date))}</td><td><span class="chip ${DONE.includes(e.status)?'green':'red'}">${esc(e.status||'—')}</span></td><td>${esc(cut(e.conclusion||e.results,140))||'<span class="empty">en attente</span>'}</td></tr>`).join('')}</table></div>`:'<p class="empty">Aucune expérience rattachée pour l’instant.</p>')}
+ ${sec('VI','所見','Derniers résultats',last.length?last.map(e=>`<div class="rr-res"><div class="rr-rh">n°${esc(e.num||'?')} — ${esc(e.name||'')}<small>${esc(fd(e.date))}</small></div>${e.results?`<p>${esc(cut(e.results,360))}</p>`:'<p class="empty">Résultats non consignés.</p>'}${e.anomalies?`<p class="rr-an">Anomalie : ${esc(cut(e.anomalies,200))}</p>`:''}${e.next?`<p class="rr-nx">→ ${esc(cut(e.next,180))}</p>`:''}</div>`).join(''):'')}
+ ${sec('VII','資料','Pièces du dossier',reps.length||docs.length||jr.length?`<div class="rr-docs">${reps.length?`<div><h5>Rapports</h5>${reps.map(x=>`<p>${link('rapports','reports',x)}</p>`).join('')}</div>`:''}${docs.length?`<div><h5>Documents d’archives</h5>${docs.map(x=>`<p>${link('archives','archives',x)}</p>`).join('')}</div>`:''}${jr.length?`<div><h5>Journées</h5>${jr.map(x=>`<p>${link('journal','journal',x)}</p>`).join('')}</div>`:''}</div>`:'')}
+ ${r.notes&&(plain(r.notes).trim()||/<img|<table/.test(r.notes))?sec('VIII','覚書','Notes et annexes',`<div class="wrapbox rich">${clean(r.notes)}</div>`):''}
+ <div class="sign"><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
 const assoc=(l,c,v,f)=>{const a=S[c].filter(f).sort(byDate);return `<div class="f"><h4>${l} (${a.length})</h4><div>${a.length?a.map(x=>link(v,c,x)).join(' · '):'<span class="empty">Aucun pour l’instant.</span>'}</div></div>`};
 function detailHead(c,x,extra=''){const sub=c==='research'?`${esc(x.status||'')} · commencé le ${esc(fd(x.startDate))} · ${+x.progress||0}%`:c==='experiments'?`${esc(fd(x.date))} · ${esc(x.status||'')}${x.domain?' · '+esc(x.domain):''}`:esc(fd(x.date));
  return `<div class="vh" style="margin-bottom:10px"><div><h3 style="font-size:26px">${esc(T(c,x))}${demoB(x)}</h3><p>${sub}</p></div><div class="row">${extra}<button class="btn sm" data-edit="${c}|${esc(x.id)}">Modifier</button><button class="btn ghost sm" data-del="${c}|${esc(x.id)}">Supprimer</button></div></div>`}
