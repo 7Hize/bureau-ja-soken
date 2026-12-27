@@ -750,3 +750,30 @@ body{font-size:15.5px}
 .os.os-e .osh h4::before{background:#6e5a3e}
 .os.os-e .empty{margin:4px 0 0;font:700 17px Caveat,cursive;color:#6e5a3e}
 .odoc .row .chip{font-size:13px}
+
+/* ---------- calendrier : en-tête de mois et fiche du jour ---------- */
+.calm{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;background:var(--dbox);box-shadow:inset 0 0 0 1px #5a432e,0 6px 10px -6px #000b;transform:rotate(-1deg)}
+.calm i{font:20px/1 var(--k);font-style:normal;color:#f3e2cf;background:var(--verm);padding:6px 7px;transform:rotate(-5deg)}
+.calm b{display:block;font:22px/1 "Reggae One";color:#fff3e3;text-transform:capitalize}
+.calm span{font:800 12px Inter;letter-spacing:.2em;color:var(--dlab)}
+.calday{padding-top:22px}
+.cd-h{display:flex;gap:16px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:2px solid var(--p-ink2)}
+.cd-n{flex:none;width:80px;height:80px;display:grid;place-content:center;text-align:center;background:linear-gradient(170deg,#8d2418,#5d150f);color:#fff3e3;transform:rotate(-3deg);box-shadow:0 6px 10px -6px #000c}
+.cd-n b{font:800 36px/1 Inter;letter-spacing:-.02em}
+.cd-n small{font:700 11px Inter;letter-spacing:.14em;text-transform:uppercase;color:#f5c9a8}
+.cd-w{font:800 11.5px Inter;letter-spacing:.18em;text-transform:uppercase;color:var(--verm)}
+.calday .cd-h h3{margin:2px 0 4px;font-size:24px}
+.cd-c{font:20px Caveat,cursive;font-weight:700;color:var(--p-ink2)}
+.cd-list{display:grid;gap:10px}
+.cd-it{display:flex;gap:12px;align-items:center;padding:10px 14px;background:linear-gradient(170deg,#e4d5b2,#cfbb95);border-left:5px solid #6e5a3e;box-shadow:0 6px 10px -6px #000b;transform:rotate(-.4deg)}
+.cd-it:nth-child(even){transform:rotate(.4deg)}
+.cd-it.t-ev{border-left-color:#d9a85a}.cd-it.t-exp{border-left-color:var(--verm)}.cd-it.t-jr{border-left-color:#4a6a8a}.cd-it.t-rp{border-left-color:#2c2018}
+.cd-k{flex:none;width:34px;height:34px;display:grid;place-items:center;font:17px var(--k);color:#f3e2cf;background:#2c2018;transform:rotate(-4deg)}
+.t-exp .cd-k{background:var(--verm)}.t-ev .cd-k{background:#8a6a2a}.t-jr .cd-k{background:#3a5470}
+.cd-it>div{min-width:0;flex:1}
+.cd-it small{display:block;font:800 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--p-mute)}
+#view .cd-it a,.cd-ev,.cd-ro{display:block;font:15.5px/1.3 "Reggae One";color:var(--p-ink)!important;border:0;background:none;padding:0;text-align:left;font-weight:400}
+#view .cd-it a:hover,.cd-ev:hover{color:var(--verm)!important}
+.cd-ro{display:none}
+body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
+.cd-empty{margin:20px 0;text-align:center;font:700 24px Caveat,cursive;color:var(--p-mute)}
