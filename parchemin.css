@@ -805,3 +805,4 @@ body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
 .rr-tab td.rr-num{font-size:inherit}
 .rr-tab td.rr-num::before{content:none}
 .rr-num span{display:inline-block;min-width:44px;padding:4px 8px;background:var(--verm);color:#fff;font:800 15px Inter;text-align:center;transform:rotate(-3deg);box-shadow:0 2px 3px -1px #0008}
+.rr-d{white-space:nowrap;font-weight:700}
