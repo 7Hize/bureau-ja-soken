@@ -97,10 +97,12 @@ function render(){
  const f={bureau:vBureau,journal:vJournal,recherches:vRecherches,experiences:vExperiences,rapports:vRapports,archives:vArchives,calendrier:vCalendrier,livre:vLivre,origines:vOrigines,recherche:vSearch}[ui.view];
  let html;try{html=f()}catch(e){console.error(e);html='<p class="empty">Erreur d’affichage : '+esc(e.message)+'</p>'}
  $('#view').innerHTML=html;
+ if(ui.view==='bureau'){thrLater();setTimeout(threads,500);$$('#board img').forEach(i=>i.complete||i.addEventListener('load',thrLater,{once:true}))}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(_){}}}
 }
 function mainProject(){const live=S.research.filter(r=>!['Terminé','Abandonné'].includes(r.status));const l=live.filter(r=>!r.demo);return (l.length?l:live).sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||''))[0]}
-const head=(t,k,sub,btns='')=>`<div class="vh"><div><h2>${t} <small>${k}</small></h2>${sub?`<p>${sub}</p>`:''}</div><div class="row">${btns}</div></div>`;
+const BRUSH=['M0 8 C80 3 160 11 260 6 S460 2 600 9','M0 7 C120 11 230 3 340 8 S500 12 600 6','M0 9 C90 5 200 12 300 7 S480 3 600 8'];
+const head=(t,k,sub,btns='')=>{const [kj,ro]=String(k).split(' · ');const b=BRUSH[(t.length+kj.length)%3];return `<div class="vh"><div class="ttl"><span class="big" aria-hidden="true">${kj}</span><div><h2>${t}${ro?` <small>${ro}</small>`:''}</h2><svg class="brush" viewBox="0 0 600 12" preserveAspectRatio="none" aria-hidden="true"><path d="${b}" stroke="#b0372b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>${sub?`<p>${sub}</p>`:''}</div></div><div class="row">${btns}</div></div>`};
 const fieldBlock=(l,v)=>v&&String(v).trim()?`<div class="f"><h4>${esc(l)}</h4><div>${esc(v)}</div></div>`:'';
 const richBlock=(l,v)=>v&&plain(v).trim()||/<img|<table/.test(v||'')?`<div class="f"><h4>${esc(l)}</h4><div class="wrapbox rich">${clean(v)}</div></div>`:'';
 const link=(v,col,x)=>x?`<a href="#${v}" data-go="${v}|${col}|${esc(x.id)}">${esc(T(col,x))}</a>`:'';
@@ -116,16 +118,39 @@ function vBureau(){
  const missing=S.experiments.filter(e=>DONE.includes(e.status)&&!S.reports.some(r=>r.experimentId===e.id));
  const notes=[...S.journal].sort(byDate).slice(0,3);
  const demos=COLS.reduce((n,c)=>n+S[c].filter(x=>x.demo).length,0);
+ const others=S.research.filter(r=>mp&&r.id!==mp.id&&!['Terminé','Abandonné'].includes(r.status));
+ const KJ={research:'研',experiments:'実',reports:'報',journal:'日',archives:'保',events:'予',origins:'起'};
+ const ja=(typeof dossier==='function'&&dossier('ja'))||{};const por=safeSrc(ja.portrait&&ja.portrait.src)||'portrait-ja.jpg';
+ const px=Math.max(0,Math.min(100,pr))*5.96+2;
  return `${head('Vue d’ensemble','概要','Registre du laboratoire. Chaque séance consignée enrichit le Grand Livre.',`<button class="btn red" data-new="journal">Consigner la séance du jour</button><button class="btn ghost" data-new="experiments">Nouvelle expérience</button>`)}
- ${mp?`<div class="card"><h3>${esc(mp.name)} <small>${esc(mp.status||'')}</small>${demoB(mp)}</h3><div class="row" style="justify-content:space-between"><span class="hand">${esc(day)}</span><span>Progression déclarée : <b>${pr}%</b></span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.max(0,Math.min(100,pr))}%"></i></div></div>`:`<div class="card"><p class="empty">Aucun projet en cours. Crée ta première recherche.</p><button class="btn" data-new="research">Nouvelle recherche</button></div>`}
- <div class="stats"><div class="stat"><b>${done}</b><span>expériences réalisées</span></div><div class="stat"><b>${S.reports.length}</b><span>rapports archivés</span></div><div class="stat"><b>${S.journal.length}</b><span>journées consignées</span></div><div class="stat"><b>${S.archives.length}</b><span>documents d’archives</span></div></div>
- <div class="grid2">
- <div class="card"><h3>Dernières notes <small>覚書</small></h3>${notes.length?notes.map(j=>`<p class="note"><b>${esc(fd(j.date))}</b> — ${esc((j.discoveries||j.summary||j.title||'').slice(0,220))}${demoB(j)}</p>`).join(''):'<p class="empty">Le journal est encore vierge.</p>'}</div>
- <div class="card"><h3>Prochaines étapes <small>次</small></h3>${next.length?`<ul class="act rgl">${next.map(o=>`<li><span>${link(VC[o.c],o.c,o.x).replace(esc(T(o.c,o.x)),esc(o.l))}</span><span class="hand">${esc(fds(o.d))}</span></li>`).join('')}</ul>`:'<p class="empty">Rien de planifié. Ajoute une échéance dans le calendrier.</p>'}
- ${missing.length?`<p style="margin:10px 0 0"><span class="chip red">Rapports manquants : ${missing.length}</span> ${missing.map(e=>link('experiences','experiments',e)).join(', ')}</p>`:''}</div>
- <div class="card"><h3>Dernières activités <small>動</small></h3>${acts.length?`<ul class="act rgl">${acts.map(o=>`<li><span>${link(VC[o.c],o.c,o.x)} <small class="empty">${SC[o.c].one}</small></span><span class="hand">${new Date(o.x.updatedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></li>`).join('')}</ul>`:'<p class="empty">Aucune activité enregistrée.</p>'}</div>
+ <section class="board" id="board"><svg class="threads" id="threads" aria-hidden="true"></svg>
+ <div class="pp a-pola"><i class="pin" data-pin="pola"></i><button class="polaroid" data-or-goto="ja" aria-label="Ouvrir le dossier personnel de Ja Sôken"><img src="${esc(por)}" alt="Portrait de Ja Sôken"><span class="x" aria-hidden="true">壱</span><span class="c">Sujet n°1 — moi-même<small>aucun autre sujet. jamais.</small></span></button></div>
+ <div class="pp a-proj"><span class="under"></span><span class="under u2"></span><svg class="board-clip" viewBox="0 0 130 40" aria-hidden="true"><rect x="10" y="10" width="110" height="26" rx="5" fill="#6d6a62"/><rect x="18" y="4" width="94" height="14" rx="4" fill="#8a877e"/><rect x="40" y="0" width="50" height="10" rx="5" fill="none" stroke="#8a877e" stroke-width="4"/></svg><i class="pin" data-pin="proj" style="top:10px;left:6%"></i>
+  <div class="ppr t1" style="--bp:70% 20%"><span class="sk" aria-hidden="true">糸針</span>
+  ${mp?`<div class="proj"><div class="seal" style="--pc:${Math.max(0,Math.min(100,pr))}%"><b>${pr}%</b></div><h3>${esc(mp.name)}${demoB(mp)}</h3>
+   <div class="meta"><span>Statut : <b>${esc(mp.status||'—')}</b></span>${day?`<span><b>${esc(day)}</b></span>`:''}<span>Progression déclarée : <b>${pr}%</b></span></div>
+   <div class="prog"><svg viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11 C150 6 300 15 598 10" stroke="#6e5a3e77" stroke-width="2" fill="none" stroke-dasharray="6 5"/><path d="M2 11 C${px*.35} 8 ${px*.7} 14 ${px} 11" stroke="#b0372b" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${px}" cy="11" r="5" fill="#b0372b"/></svg><span class="lbl" style="left:${Math.min(80,pr+2)}%">← ici.</span></div>
+   ${others.length?`<div class="others">${others.map(r=>`<span>${esc(r.name)} : <b>${+r.progress||0} %</b></span>`).join('')}</div>`:''}</div><span class="marg">ne pas s'arrêter.</span>`:'<p class="empty">Aucun projet en cours. Crée une recherche dans la rubrique Recherches.</p>'}
+  <i class="ring-stain" style="right:-46px;top:-56px"></i></div></div>
+ <div class="pp a-env"><i class="pin" data-pin="env" style="left:22%"></i><a class="env" href="#origines" aria-label="Ouvrir Les Origines"><span class="flap"></span><span class="wax">起</span><span class="lbl">Les Origines — ${OIDS.length} dossiers</span><span class="lbl2">SCELLÉ</span></a></div>
+ <div class="a-stats">
+  <div class="pp"><i class="pin"></i><div class="ppr t2 stat"><b>${done}</b><span>expériences réalisées</span><span class="sk" aria-hidden="true">実</span></div></div>
+  <div class="pp"><i class="tape"></i><div class="ppr t1 stat" style="--bp:10% 80%"><b>${S.reports.length}</b><span>rapports archivés</span><span class="sk" aria-hidden="true">報</span></div></div>
+  <div class="pp"><i class="pin"></i><div class="ppr t3 stat"><b>${S.journal.length}</b><span>journées consignées</span><span class="sk" aria-hidden="true">日</span></div></div>
+  <div class="pp"><i class="clip" style="right:12px"></i><div class="ppr t2 stat" style="--bp:60% 0%"><b>${S.archives.length}</b><span>documents d’archives</span><span class="sk" aria-hidden="true">保</span></div></div>
  </div>
- ${demos?`<p style="margin-top:18px" class="row"><span class="empty">${demos} spécimen(s) de registre sont présents.</span><button class="btn ghost sm" id="rmDemo">Retirer les spécimens</button></p>`:''}`}
+ <div class="pp a-notes lined"><span class="under"></span><i class="tape"></i><i class="pin r" data-pin="notes"></i><div class="ppr t3"><span class="sk" aria-hidden="true">覚</span><h3><span class="ks">覚書</span>Dernières notes</h3>${notes.length?notes.map(j=>`<p class="note"><b>${esc(fd(j.date))}</b>${esc((j.discoveries||j.summary||j.title||'').slice(0,220))}${demoB(j)}</p>`).join(''):'<p class="empty">Le journal est encore vierge.</p>'}</div></div>
+ <div class="pp a-next"><span class="under"></span><i class="pin" data-pin="next"></i><div class="ppr t1" style="--bp:40% 90%"><span class="sk" aria-hidden="true">次</span><h3><span class="ks">次</span>Prochaines étapes</h3>${next.length?`<ul class="act rgl">${next.map(o=>`<li><span>${link(VC[o.c],o.c,o.x).replace(esc(T(o.c,o.x)),esc(o.l))}</span><span class="hand">${esc(fds(o.d))}</span></li>`).join('')}</ul>`:'<p class="empty">Rien de planifié. Ajoute une échéance dans le calendrier.</p>'}
+ ${missing.length?`<p style="margin:10px 0 0"><span class="chip red">Rapports manquants : ${missing.length}</span> ${missing.map(e=>link('experiences','experiments',e)).join(', ')}</p>`:''}</div></div>
+ <div class="pp a-act"><i class="clip"></i><div class="ppr t3" style="--bp:0 30%"><span class="sk" aria-hidden="true">動</span><h3><span class="ks">動</span>Activités</h3>${acts.length?acts.slice(0,6).map(o=>`<div class="bact"><span class="ty" aria-hidden="true">${KJ[o.c]||'記'}</span><div>${link(VC[o.c],o.c,o.x)}<small>${SC[o.c].one} · ${new Date(o.x.updatedAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</small></div></div>`).join(''):'<p class="empty">Aucune activité enregistrée.</p>'}</div></div>
+ <div class="pp a-id"><div class="holder"><span class="strap"></span><div class="idc"><div class="top"><span>REGISTRE DES SHINOBI</span><i>木ノ葉</i></div><img src="${esc(por)}" alt=""><dl><dt>Nom</dt><dd>Sôken Ja</dd><dt>Rang</dt><dd>Genin</dd><dt>Clan</dt><dd>—</dd><dt>Nature</dt><dd>Suiton · Bakuton</dd><dt>Équipe</dt><dd>Yamanaka H.</dd></dl><div class="sig"><b>N° 012-874</b>Ja Sôken</div><span class="holo" aria-hidden="true">火</span></div></div></div>
+ <div class="pp a-bag"><i class="tape" style="left:30%;top:-8px;width:60px"></i><div class="bag"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M14 70 C30 20 50 80 66 34 S96 18 108 56" stroke="#b0372b" stroke-width="2.2" fill="none"/><path d="M20 66 C40 40 60 70 80 44" stroke="#8a1f16" stroke-width="1.2" fill="none" opacity=".7"/><circle cx="66" cy="34" r="2.5" fill="#b0372b"/></svg><div class="lab"><b>PIÈCE TIS-005-F</b><span>fragment de fil — cicatrice joue dr.</span></div></div></div>
+ <div class="pp a-news"><i class="pin" data-pin="news" style="left:12%"></i><div class="news"><div class="mast"><b>Gazette de Konoha</b><i>木ノ葉新報</i></div><h5>Un laboratoire du quartier est placé sous scellés</h5><p>Les deux occupants, Tokubetsu Jônin attachés à <span>xxxxxxxxxxxxx</span>, n'ont pu être entendus. L'enquête ouverte sur des travaux non déclarés a été <span>xxxxxxxxx</span> le lendemain. Un enfant aurait été confié aux services du village. Les registres saisis ont été <span>xxxxxxxxxxxxxxxx</span> par ordre <span>xxxxxxxxx</span>. Aucun autre commentaire n'a été donné.</p><span class="q">qui a caviardé ?</span></div></div>
+ <div class="pp a-chak"><i class="clip" style="right:18px"></i><div class="ppr t2 chak"><span class="sk" aria-hidden="true">試</span><h3><span class="ks">試</span>Papier à chakra</h3><div class="strips"><div class="strip"><b>一</b><i></i></div><div class="strip"><b>二</b><i></i></div><div class="strip"><b>三</b><i></i></div></div><small>un : mouillé. deux : froissé.<br>trois : mouillé, mais moins.</small></div>
+  <svg class="keytag" viewBox="0 0 72 150" aria-hidden="true"><circle cx="36" cy="12" r="10" fill="none" stroke="#a6a39a" stroke-width="3"/><path d="M36 22 v8" stroke="#a6a39a" stroke-width="3"/><path d="M14 34 Q36 26 58 34 L62 128 Q36 142 10 128Z" fill="#8a1f16" stroke="#5a120c" stroke-width="2"/><circle cx="36" cy="42" r="4" fill="#1b140f"/><text x="36" y="80" text-anchor="middle" font-size="16" fill="#f0d9c4" font-family="Yuji Syuku,serif">研究室</text><text x="36" y="112" text-anchor="middle" font-size="22" fill="#f0d9c4" font-family="Reggae One,serif">07</text></svg></div>
+ <svg class="deco spool" viewBox="0 0 110 130" aria-hidden="true"><rect x="18" y="18" width="74" height="92" fill="#8a1f16"/><g stroke="#c0453a" stroke-width="2"><path d="M18 30h74M18 38h74M18 46h74M18 54h74M18 62h74M18 70h74M18 78h74M18 86h74M18 94h74M18 102h74"/></g><ellipse cx="55" cy="112" rx="46" ry="14" fill="#5a3d25"/><ellipse cx="55" cy="18" rx="46" ry="14" fill="#6b4a2e" stroke="#3a2616" stroke-width="2"/><ellipse cx="55" cy="16" rx="10" ry="4" fill="#2a1a0e"/><g transform="rotate(-4 55 59)"><rect x="32" y="48" width="46" height="22" fill="#d8c7a0"/><text x="42" y="65" font-size="15" font-family="Caveat,cursive" font-weight="700" fill="#3a2a1c">F-3</text></g></svg>
+ </section>
+ ${demos?`<p class="row bmore"><span class="empty">${demos} spécimen(s) de registre sont présents.</span><button class="btn ghost sm" id="rmDemo">Retirer les spécimens</button></p>`:''}`}
 
 /* --- Journal --- */
 function vJournal(){
@@ -485,6 +510,16 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-or-g
   if(ED.or.d==='ja')d.portrait=ED.file;addHist(d,'En-tête modifié');await saveDossier(d);closeModal();toast('Dossier enregistré.');return}
 });
 document.addEventListener('input',e=>{if(ED&&ED.or&&ED.or.sec&&$('#modal').contains(e.target)){ED.or.dirty=true;clearTimeout(osT);const st=$('#osSt');if(st)st.textContent='Modifications en cours…';osT=setTimeout(saveSec,1000)}});
+
+
+/* ====== Fils rouges du tableau ====== */
+function threads(){const b=document.getElementById('board'),s=document.getElementById('threads');if(!b||!s||getComputedStyle(s).display==='none')return;
+ const r=b.getBoundingClientRect(),p=k=>{const e=b.querySelector('[data-pin="'+k+'"]');if(!e)return null;const q=e.getBoundingClientRect();return[q.left+q.width/2-r.left,q.top+q.height/2-r.top]};
+ let h='';for(const[a,c]of[['pola','proj'],['proj','env'],['notes','next']]){const A=p(a),C=p(c);if(!A||!C)continue;const d=`M${A[0].toFixed(1)} ${A[1].toFixed(1)} Q${((A[0]+C[0])/2).toFixed(1)} ${(Math.max(A[1],C[1])+36).toFixed(1)} ${C[0].toFixed(1)} ${C[1].toFixed(1)}`;
+  h+=`<path d="${d}" stroke="#000" stroke-width="3" fill="none" opacity=".35" transform="translate(3 6)"/><path d="${d}" stroke="#b0372b" stroke-width="1.8" fill="none"/>`}
+ s.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);s.innerHTML=h}
+let thrT=0;const thrLater=()=>{clearTimeout(thrT);thrT=setTimeout(threads,60)};
+addEventListener('resize',thrLater);addEventListener('load',thrLater);document.fonts?.ready?.then(thrLater);
 
 /* ====== Parallax du bandeau ====== */
 {const sc=$('#scene'),bg=$('#layBg'),fg=$('#layFg'),bl=$('#bloom'),rm=matchMedia('(prefers-reduced-motion: reduce)');
