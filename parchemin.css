@@ -664,4 +664,4 @@ body{font-size:15.5px}
 .doc.rp .rich li{position:relative;padding:3px 0 3px 22px}
 .doc.rp .rich li::before{content:"";position:absolute;left:4px;top:.75em;width:7px;height:7px;background:var(--verm);transform:rotate(45deg)}
 .doc.rp .rich b,.doc.rp .rich strong{color:#5d120a}
-.oc .onum{font:400 64px/.9 "Reggae One"!important;color:var(--verm);text-shadow:2px 3px 0 #00000026;letter-spacing:-.02em;transform:rotate(-3deg);transform-origin:left bottom;display:inline-block}
+.oc .onum{font:800 66px/.9 Inter!important;color:var(--verm);text-shadow:2px 3px 0 #00000026;letter-spacing:-.02em;transform:rotate(-3deg);transform-origin:left bottom;display:inline-block}
