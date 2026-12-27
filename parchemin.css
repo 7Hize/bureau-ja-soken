@@ -810,3 +810,7 @@ body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
 /* listes : fondu doux en bas et en haut au lieu d'une coupe nette */
 .list{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 56px),transparent 100%);padding-bottom:48px}
 .rr-g small{display:none}
+/* accueil : titres des feuilles avec la police des chiffres (essai) */
+#view[data-v="bureau"] .ppr h3,#view[data-v="bureau"] .proj h3{font-family:Inter!important;font-weight:800!important;letter-spacing:-.01em}
+#view[data-v="bureau"] .proj h3{font-size:28px}
+#view[data-v="bureau"] .ppr h3{font-size:21px}
