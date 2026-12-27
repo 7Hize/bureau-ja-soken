@@ -1,3 +1,8 @@
+/* ---------- police du texte : Outfit (libre, OFL), plus grasse ---------- */
+@font-face{font-family:"Inter";font-weight:100 449;font-display:swap;src:url(fonts/outfit-500.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:450 549;font-display:swap;src:url(fonts/outfit-600.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:550 649;font-display:swap;src:url(fonts/outfit-700.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:650 900;font-display:swap;src:url(fonts/outfit-800.woff2) format("woff2")}
 /* =========================================================
    Thème « Parchemin » — Bureau de Ja Sôken
    Couche de style posée au-dessus de la base : bureau en bois
@@ -521,3 +526,97 @@ button.otl:hover{color:var(--verm)}
 .rr-docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .rr-docs h5{margin:0 0 6px;font:600 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--p-mute)}
 .rr-docs p{margin:0 0 5px;font-size:14px}
+
+
+/* =========================================================
+   Contraste : texte plus net, cases sombres, papier plus propre
+   ========================================================= */
+:root{
+  --p-ink:#170f09;--p-ink2:#2e2117;--p-mute:#4a3826;
+  --blot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .5 -.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  --paper-hi:#d6c49d;--paper-mid:#c4b08a;--paper-lo:#ae9873;
+  --dbox:linear-gradient(170deg,#2c2018,#1e150f);--dtxt:#f1e6d2;--dlab:#d9a85a;
+}
+body{font-size:15.5px}
+/* texte sur papier */
+.card,.page,.doc,.odoc,.rc,.acard,.wk,.oc,.ppr,.li{color:var(--p-ink)}
+.page .f,.fields .f,.card .f{padding:14px 0 14px;border-bottom:1.5px solid #6e5a3e55}
+.f h4{display:inline-flex;align-items:center;gap:8px;margin:0 0 6px;font:700 11.5px Inter!important;letter-spacing:.14em;color:#fff3e3!important;background:#8d2418;padding:4px 10px 3px;transform:rotate(-.6deg);box-shadow:2px 2px 0 #0003}
+.f div{font-size:15.5px;line-height:1.7}
+.page h2{font-size:clamp(28px,3.6vw,40px)}
+.page .dt{font-size:24px}
+.empty{font-style:normal}
+
+/* cases sombres */
+.doc .id,.ocov .id,.idg,.rr-kpi,.otoc,.os,.ohist{background:var(--dbox)!important;border:0!important;color:var(--dtxt);box-shadow:inset 0 0 0 1px #5a432e,0 6px 12px -6px #000b;transform:rotate(-.3deg)}
+.doc .id span,.ocov .id span,.idg span{color:var(--dlab)!important;font-weight:700}
+.doc .id>div,.ocov .id>div{font-weight:600}
+.rr-k{background:#ffffff0a;border-left:3px solid #d4574a}
+.rr-k b{color:#fff3e3}.rr-k span{color:#cdbb9a}
+.rr-g{background:radial-gradient(closest-side,#2c2018 74%,transparent 76% 100%),conic-gradient(#d4574a var(--pc),#5a432e 0)}
+.rr-g b{color:#fff3e3}.rr-g small{color:var(--dlab)}
+.otoc h4,.osh h4{color:var(--dtxt)}.otoc b{color:var(--dlab)}
+.otl{color:#cdbb9a}.otl.ok{color:var(--dtxt)}button.otl:hover{color:#f08a7c}
+.os{color:var(--dtxt)}.os .rich,.os div{color:var(--dtxt)}
+.oann{background:#d4574a22;color:#f5c9a8;border-color:#d4574a}
+.ohist summary{color:var(--dlab)}.ohist li{border-color:#5a432e}
+.rr-h div{background:var(--dbox);color:var(--dtxt);box-shadow:inset 0 0 0 1px #5a432e,0 4px 8px -4px #000b}
+.rr-h span{color:#f08a7c;border-color:#f08a7c}
+.rr-res{background:var(--dbox);border:0;color:var(--dtxt);box-shadow:inset 0 0 0 1px #5a432e}
+.rr-res p{color:var(--dtxt)}.rr-rh{color:#fff3e3}.rr-rh small{color:#f08a7c}
+.rr-an{color:#f5b3a4!important}.rr-nx{color:#e8d3a4!important}
+.rr-tab th{background:#2c2018;color:var(--dlab);border-color:#5a432e}
+.rr-tab td{border-color:#6e5a3e88;font-weight:500}
+.rr-ol li::before{font-weight:400}
+.rr-s h4{border-bottom:2px solid var(--p-ink2)!important}
+.rr-n{color:var(--verm);font-weight:800}
+.rr-tl b{font-weight:700}
+.doc .hd{border-bottom-width:3px}
+.stamp{opacity:.95;border-width:4px;font-weight:800}
+.chip{font-weight:600;background:#2c2018;color:#f1e6d2;border-color:#2c2018}
+.chip.red{background:#8d2418;color:#fff3e3;border-color:#8d2418}
+.chip.green{background:#4a5a2a;color:#f1ecd2;border-color:#4a5a2a}
+
+/* calendrier */
+.cal{gap:5px}
+.cal .h{color:var(--p-ink);font-size:15px}
+.cal button{background:var(--dbox);border:0;color:var(--dtxt);box-shadow:inset 0 0 0 1px #5a432e,0 3px 5px -3px #000a}
+.cal button b{font:15px "Reggae One";color:#fff3e3}
+.cal button:hover{background:linear-gradient(170deg,#3a2a1e,#271c14)}
+.cal button.out{opacity:.35}
+.cal button.td{box-shadow:inset 0 0 0 2px #d4574a;background:var(--dbox)}
+.cal button.sel{background:linear-gradient(170deg,#8d2418,#5d150f);box-shadow:inset 0 0 0 1px #d4574a}
+.cal button i{color:#e6d6b8;border-color:#cdbb9a;font-weight:500}
+.cal i.t-exp{border-color:#f08a7c}.cal i.t-jr{border-color:#8fb3d9}.cal i.t-rp{border-color:#d9a85a}
+.card .act li{padding:10px 12px;margin-bottom:8px;background:var(--dbox);border:0;color:var(--dtxt);box-shadow:inset 0 0 0 1px #5a432e}
+#view .card .act li a{color:#f5b3a4}
+.card .act li .btn{background:#140f0b}
+.wk{border-left:5px solid #2c2018}
+.wk.now{border-left-color:var(--verm)}
+
+/* grand livre : table des matières */
+.toc li{font-weight:500;font-size:15px;padding:6px 0}
+.toc li.ch{font:19px "Reggae One";margin-top:16px;padding:8px 12px;background:var(--dbox);color:#fff3e3;box-shadow:inset 0 0 0 1px #5a432e}
+.toc li.ch::before{border-color:#6e5a3e}
+.toc li.ch span:last-child{color:var(--dlab)}
+.kind{font-weight:800;letter-spacing:.14em}
+
+/* listes de fiches */
+.li b{font-size:15.5px;color:var(--p-ink)}
+.li small{font-weight:600;color:var(--p-mute)}
+
+/* bureau */
+.note{color:var(--p-ink);font-weight:500}
+.act.rgl li,.act.rgl li:last-child{background:var(--dbox);color:var(--dtxt);box-shadow:inset 0 0 0 1px #5a432e,0 3px 5px -2px #000a}
+.act.rgl li:hover{background:linear-gradient(170deg,#3a2a1e,#271c14)}
+.rgl a{color:#f1e6d2!important}.rgl a:hover{color:#f08a7c!important}
+.act.rgl li .hand{color:#f08a7c}
+.bact a{font-weight:400}
+.proj .meta,.stat span,.bact small{font-weight:600}
+.stat b{font-size:44px}
+
+/* titres de page plus marqués */
+.vh h2{font-size:clamp(30px,3.8vw,44px)}
+.vh p{color:#cdbb9a;font-weight:500}
+.vh h2 small{color:var(--dlab);opacity:1;font-weight:700}
+#view .chip a,#view .chip a:hover{color:inherit!important;border:0}
