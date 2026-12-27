@@ -163,11 +163,35 @@ function vJournal(){
  return `${head('Journal de bord','日誌 · nisshi','Une page par séance de travail, dans l’ordre chronologique.','<button class="btn red" data-new="journal">Nouvelle page</button>')}
  <div class="split"><div><div class="flt"><input id="jq" type="search" placeholder="Rechercher dans le journal" value="${esc(ui.jq)}"></div>
  <div class="list">${list.length?list.map(o=>`<button class="li ${cur&&o.x.id===cur.id?'on':''}" data-sel="journal|${esc(o.x.id)}"><small>Page ${o.p} · ${esc(fd(o.x.date))}</small><b>${esc(o.x.title||'Sans titre')}</b>${o.x.demo?'<span class="demo">SPÉCIMEN</span>':''}</button>`).join(''):'<p class="empty">Aucune page.</p>'}</div></div>
- <div>${cur?`<article class="page"><span class="pn">Page ${idx+1}</span><div class="dt">${esc(fd(cur.date))}</div><h2>${esc(cur.title)}</h2>${demoB(cur)}
- ${J.filter(f=>f.t==='area'||f.k==='decision').map(f=>fieldBlock(f.l,cur[f.k])).join('')}
- ${linksBlock(cur)}${richBlock('Page libre',cur.body)}</article>
+ <div>${cur?`${journalPage(cur,idx,all.length)}
  <div class="pager"><button class="btn ghost sm" ${idx>0?`data-sel="journal|${esc(all[idx-1].id)}"`:'disabled'}>← Page précédente</button><div class="row"><button class="btn sm" data-edit="journal|${esc(cur.id)}">Modifier</button><button class="btn ghost sm" data-del="journal|${esc(cur.id)}">Supprimer</button></div><button class="btn ghost sm" ${idx<all.length-1?`data-sel="journal|${esc(all[idx+1].id)}"`:'disabled'}>Page suivante →</button></div>`
  :'<div class="page"><h2>Page blanche</h2><p class="hand">Aucune séance consignée pour l’instant.</p></div>'}</div></div>`}
+function journalPage(j,idx,tot){
+ const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const sec=(n,k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${n}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
+ const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];let si=0;const N=()=>R[si++];
+ const mp=mainProject(),s=mp&&pd(mp.startDate),d=pd(j.date),tot42=mp?(+mp.weeks||6)*7:0;
+ const dn=s&&d?Math.floor((d-s)/864e5)+1:0;
+ const rs=(j.researchIds||[]).map(i=>get('research',i)).filter(Boolean),ex=(j.experimentIds||[]).map(i=>get('experiments',i)).filter(Boolean);
+ const list=(v,cls='rr-ol')=>{const L=lines(v);return L.length>1?`<ol class="${cls}">${L.map(x=>`<li>${esc(x.replace(/^[-•\s]+/,''))}</li>`).join('')}</ol>`:L.length?`<div class="rr-p">${esc(L[0])}</div>`:''};
+ const chips=a=>a.map(x=>link(x.c,x.k,x.x)).join(' ');
+ return `<article class="doc jp">
+ <div class="hd"><div><div class="rg">Journal de bord — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille » · Page ${idx+1} sur ${tot}</small></div><div class="stamp">Page ${idx+1}</div></div>
+ <div class="rp-top"><div class="rp-no"><i>日</i><b>${dn>0?dn:idx+1}</b><small>${dn>0?'jour':'page'}</small></div><div><span class="rp-k">${esc(fd(j.date))||'Sans date'}</span><h2 class="rr-t">${esc(j.title||'Sans titre')}${demoB(j)}</h2>${j.summary?`<p class="rp-sub">${esc(String(j.summary).split('\n')[0].slice(0,160))}${String(j.summary).length>160?'…':''}</p>`:''}</div></div>
+ <div class="id"><div><span>Chercheur</span>Ja Sôken</div><div><span>Date</span>${esc(fd(j.date))||'—'}</div><div><span>Jour du cycle</span>${dn>0?dn+(tot42?' / '+tot42:''):'—'}</div><div><span>Expériences liées</span>${ex.length}</div><div><span>Recherches liées</span>${rs.length}</div><div><span>Page</span>${idx+1} / ${tot}</div></div>
+ ${sec(N(),'経過','Résumé des événements',j.summary?`<div class="rr-p">${esc(j.summary)}</div>`:'')}
+ ${sec(N(),'行動','Actions menées',list(j.actions))}
+ ${sec(N(),'研究','Recherches menées',list(j.research))}
+ ${sec(N(),'実験','Expériences réalisées',(list(j.experiments)||'')+(ex.length?`<div class="f"><div>${chips(ex.map(x=>({c:'experiences',k:'experiments',x})))}</div></div>`:'')||'')}
+ ${sec(N(),'人物','Individus rencontrés',lines(j.characters).length?`<div class="rr-h">${lines(j.characters).map((h,i)=>`<div><span>${String(i+1).padStart(2,'0')}</span>${esc(h.replace(/^[-•\s]+/,''))}</div>`).join('')}</div>`:'')}
+ ${sec(N(),'発見','Découvertes et observations',j.discoveries?`<div class="rr-res"><p>${esc(j.discoveries)}</p></div>`:'')}
+ ${sec(N(),'問題','Problèmes rencontrés',lines(j.problems).length?`<ul class="jp-pb">${lines(j.problems).map(x=>`<li>${esc(x.replace(/^[-•\s]+/,''))}</li>`).join('')}</ul>`:'')}
+ ${sec(N(),'結論','Conclusions provisoires',j.conclusions?`<div class="rp-concl">${esc(j.conclusions)}</div>`:'')}
+ ${sec(N(),'次','Prochaines intentions',lines(j.intentions).length?lines(j.intentions).map(x=>`<p class="rr-nx rp-next jp-nx">→ ${esc(x.replace(/^[-•\s]+/,''))}</p>`).join(''):'')}
+ ${j.decision?`<div class="jp-dec"><i>決</i><div><span>Décision importante</span>${esc(j.decision)}</div></div>`:''}
+ ${rs.length?sec(N(),'資料','Recherches liées',`<div class="f"><div>${chips(rs.map(x=>({c:'recherches',k:'research',x})))}</div></div>`):''}
+ ${j.body&&(plain(j.body).trim()||/<img|<table/.test(j.body))?sec(N(),'覚書','Page libre',`<div class="wrapbox rich">${clean(j.body)}</div>`):''}
+ <div class="sign rp-sign"><span class="rp-dist">Carnet personnel · ne quitte pas le laboratoire</span><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
 function linksBlock(x){const r=(x.researchIds||[]).map(i=>get('research',i)).filter(Boolean),e=(x.experimentIds||[]).map(i=>get('experiments',i)).filter(Boolean);if(!r.length&&!e.length)return'';return `<div class="f"><h4>Liens</h4><div>${r.map(y=>link('recherches','research',y)).join(', ')}${r.length&&e.length?' · ':''}${e.map(y=>link('experiences','experiments',y)).join(', ')}</div></div>`}
 
 /* --- Recherches --- */
