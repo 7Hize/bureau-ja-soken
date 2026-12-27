@@ -669,3 +669,4 @@ body{font-size:15.5px}
 .nav a,.nav a:hover,.nav a.on{margin-right:12px}
 .nav a.on::before{display:none}
 .nav a.on{transform:rotate(var(--r,0deg));box-shadow:none}
+.nav a,.nav a:hover,.nav a.on{margin-right:26px}
