@@ -96,7 +96,7 @@ function render(){
  const mp=mainProject();$('#plProj').textContent=mp?mp.name:'aucun pour l’instant';
  const f={bureau:vBureau,journal:vJournal,recherches:vRecherches,experiences:vExperiences,rapports:vRapports,archives:vArchives,calendrier:vCalendrier,livre:vLivre,origines:vOrigines,recherche:vSearch}[ui.view];
  let html;try{html=f()}catch(e){console.error(e);html='<p class="empty">Erreur d’affichage : '+esc(e.message)+'</p>'}
- $('#view').innerHTML=html;
+ $('#view').dataset.v=ui.view;$('#view').innerHTML=html;
  if(ui.view==='bureau'){thrLater();setTimeout(threads,500);$$('#board img').forEach(i=>i.complete||i.addEventListener('load',thrLater,{once:true}))}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(_){}}}
 }
