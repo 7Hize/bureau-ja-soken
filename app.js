@@ -168,7 +168,7 @@ function vJournal(){
  :'<div class="page"><h2>Page blanche</h2><p class="hand">Aucune séance consignée pour l’instant.</p></div>'}</div></div>`}
 function journalPage(j,idx,tot){
  const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
- const sec=(n,k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${n}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
+ const sec=(n,k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${R[si++]}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
  const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];let si=0;const N=()=>R[si++];
  const mp=mainProject(),s=mp&&pd(mp.startDate),d=pd(j.date),tot42=mp?(+mp.weeks||6)*7:0;
  const dn=s&&d?Math.floor((d-s)/864e5)+1:0;
@@ -179,18 +179,18 @@ function journalPage(j,idx,tot){
  <div class="hd"><div><div class="rg">Journal de bord — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille » · Page ${idx+1} sur ${tot}</small></div><div class="stamp">Page ${idx+1}</div></div>
  <div class="rp-top"><div class="rp-no"><i>日</i><b>${dn>0?dn:idx+1}</b><small>${dn>0?'jour':'page'}</small></div><div><span class="rp-k">${esc(fd(j.date))||'Sans date'}</span><h2 class="rr-t">${esc(j.title||'Sans titre')}${demoB(j)}</h2>${j.summary?`<p class="rp-sub">${esc(String(j.summary).split('\n')[0].slice(0,160))}${String(j.summary).length>160?'…':''}</p>`:''}</div></div>
  <div class="id"><div><span>Chercheur</span>Ja Sôken</div><div><span>Date</span>${esc(fd(j.date))||'—'}</div><div><span>Jour du cycle</span>${dn>0?dn+(tot42?' / '+tot42:''):'—'}</div><div><span>Expériences liées</span>${ex.length}</div><div><span>Recherches liées</span>${rs.length}</div><div><span>Page</span>${idx+1} / ${tot}</div></div>
- ${sec(N(),'経過','Résumé des événements',j.summary?`<div class="rr-p">${esc(j.summary)}</div>`:'')}
- ${sec(N(),'行動','Actions menées',list(j.actions))}
- ${sec(N(),'研究','Recherches menées',list(j.research))}
- ${sec(N(),'実験','Expériences réalisées',(list(j.experiments)||'')+(ex.length?`<div class="f"><div>${chips(ex.map(x=>({c:'experiences',k:'experiments',x})))}</div></div>`:'')||'')}
- ${sec(N(),'人物','Individus rencontrés',lines(j.characters).length?`<div class="rr-h">${lines(j.characters).map((h,i)=>`<div><span>${String(i+1).padStart(2,'0')}</span>${esc(h.replace(/^[-•\s]+/,''))}</div>`).join('')}</div>`:'')}
- ${sec(N(),'発見','Découvertes et observations',j.discoveries?`<div class="rr-res"><p>${esc(j.discoveries)}</p></div>`:'')}
- ${sec(N(),'問題','Problèmes rencontrés',lines(j.problems).length?`<ul class="jp-pb">${lines(j.problems).map(x=>`<li>${esc(x.replace(/^[-•\s]+/,''))}</li>`).join('')}</ul>`:'')}
- ${sec(N(),'結論','Conclusions provisoires',j.conclusions?`<div class="rp-concl">${esc(j.conclusions)}</div>`:'')}
- ${sec(N(),'次','Prochaines intentions',lines(j.intentions).length?lines(j.intentions).map(x=>`<p class="rr-nx rp-next jp-nx">→ ${esc(x.replace(/^[-•\s]+/,''))}</p>`).join(''):'')}
+ ${sec(0,'経過','Résumé des événements',j.summary?`<div class="rr-p">${esc(j.summary)}</div>`:'')}
+ ${sec(0,'行動','Actions menées',list(j.actions))}
+ ${sec(0,'研究','Recherches menées',list(j.research))}
+ ${sec(0,'実験','Expériences réalisées',(list(j.experiments)||'')+(ex.length?`<div class="f"><div>${chips(ex.map(x=>({c:'experiences',k:'experiments',x})))}</div></div>`:'')||'')}
+ ${sec(0,'人物','Individus rencontrés',lines(j.characters).length?`<div class="rr-h">${lines(j.characters).map((h,i)=>`<div><span>${String(i+1).padStart(2,'0')}</span>${esc(h.replace(/^[-•\s]+/,''))}</div>`).join('')}</div>`:'')}
+ ${sec(0,'発見','Découvertes et observations',j.discoveries?`<div class="rr-res"><p>${esc(j.discoveries)}</p></div>`:'')}
+ ${sec(0,'問題','Problèmes rencontrés',lines(j.problems).length?`<ul class="jp-pb">${lines(j.problems).map(x=>`<li>${esc(x.replace(/^[-•\s]+/,''))}</li>`).join('')}</ul>`:'')}
+ ${sec(0,'結論','Conclusions provisoires',j.conclusions?`<div class="rp-concl">${esc(j.conclusions)}</div>`:'')}
+ ${sec(0,'次','Prochaines intentions',lines(j.intentions).length?lines(j.intentions).map(x=>`<p class="rr-nx rp-next jp-nx">→ ${esc(x.replace(/^[-•\s]+/,''))}</p>`).join(''):'')}
  ${j.decision?`<div class="jp-dec"><i>決</i><div><span>Décision importante</span>${esc(j.decision)}</div></div>`:''}
- ${rs.length?sec(N(),'資料','Recherches liées',`<div class="f"><div>${chips(rs.map(x=>({c:'recherches',k:'research',x})))}</div></div>`):''}
- ${j.body&&(plain(j.body).trim()||/<img|<table/.test(j.body))?sec(N(),'覚書','Page libre',`<div class="wrapbox rich">${clean(j.body)}</div>`):''}
+ ${rs.length?sec(0,'資料','Recherches liées',`<div class="f"><div>${chips(rs.map(x=>({c:'recherches',k:'research',x})))}</div></div>`):''}
+ ${j.body&&(plain(j.body).trim()||/<img|<table/.test(j.body))?sec(0,'覚書','Page libre',`<div class="wrapbox rich">${clean(j.body)}</div>`):''}
  <div class="sign rp-sign"><span class="rp-dist">Carnet personnel · ne quitte pas le laboratoire</span><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
 function linksBlock(x){const r=(x.researchIds||[]).map(i=>get('research',i)).filter(Boolean),e=(x.experimentIds||[]).map(i=>get('experiments',i)).filter(Boolean);if(!r.length&&!e.length)return'';return `<div class="f"><h4>Liens</h4><div>${r.map(y=>link('recherches','research',y)).join(', ')}${r.length&&e.length?' · ':''}${e.map(y=>link('experiences','experiments',y)).join(', ')}</div></div>`}
 
@@ -254,11 +254,32 @@ function vExperiences(){
  return `${head('Expériences','実験 · jikken','Une fiche par expérience. Les résultats ne sont consignés qu’après observation.','<button class="btn red" data-new="experiments">Nouvelle expérience</button>')}
  <div class="flt"><input id="efq" type="search" placeholder="Rechercher (n°, nom, contenu)" value="${esc(f.q)}"><select id="efr" aria-label="Projet"><option value="">Tous les projets</option>${S.research.map(r=>`<option value="${esc(r.id)}" ${f.r===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><select id="efd" aria-label="Domaine"><option value="">Tous les domaines</option>${doms.map(d=>`<option ${f.d===d?'selected':''}>${esc(d)}</option>`).join('')}</select><select id="efs" aria-label="Tri"><option value="num" ${f.s==='num'?'selected':''}>Tri par numéro</option><option value="date" ${f.s==='date'?'selected':''}>Tri par date</option></select></div>
  <div class="split"><div class="list">${L.map(x=>`<button class="li ${cur&&cur.id===x.id?'on':''}" data-sel="experiments|${esc(x.id)}"><small>n°${esc(x.num||'?')} · ${esc(fds(x.date))} · ${esc(x.status||'')}</small><b>${esc(x.name||'Sans nom')}</b>${x.demo?'<span class="demo">SPÉCIMEN</span>':''}</button>`).join('')||'<p class="empty">Aucune expérience.</p>'}</div>
- <div>${cur?`<div class="card">${detailHead('experiments',cur,`<button class="btn sm ghost" data-mkrep="${esc(cur.id)}">Rédiger le rapport</button>`)}
- <p>Projet : ${link('recherches','research',get('research',cur.researchId))||'<span class="empty">aucun</span>'}</p>
- <div class="fields">${E.filter(f=>f.t==='area').map(f=>f.k==='results'&&!String(cur.results||'').trim()?`<div class="f"><h4>11. Résultats</h4><div class="empty">En attente des résultats expérimentaux.</div></div>`:fieldBlock(f.l,cur[f.k])).join('')}
- ${(cur.images||[]).length?`<div class="f"><h4>Images</h4><div class="imgs">${cur.images.map(im=>safeSrc(im.src)?`<a href="${esc(safeSrc(im.src))}" target="_blank" rel="noopener"><img src="${esc(safeSrc(im.src))}" alt="${esc(im.name||'')}"></a>`:'').join('')}</div></div>`:''}
- ${assoc('Rapports','reports','rapports',r=>r.experimentId===cur.id)}${assoc('Journées liées','journal','journal',j=>(j.experimentIds||[]).includes(cur.id))}</div></div>`:''}</div></div>`}
+ <div>${cur?`<div class="rrbar">${detailHead('experiments',cur,`<button class="btn sm ghost" data-mkrep="${esc(cur.id)}">Rédiger le rapport</button>`)}</div>${expPage(cur)}`:''}</div></div>`}
+function expPage(x){
+ const lines=v=>String(v||'').split('\n').map(y=>y.trim()).filter(Boolean);
+ const sec=(n,k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${R[si++]}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
+ const R=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];let si=0;const N=()=>R[si++];
+ const txt=v=>v&&String(v).trim()?`<div class="rr-p">${esc(v)}</div>`:'';
+ const list=v=>{const L=lines(v);return L.length>1?`<ol class="rr-ol">${L.map(y=>`<li>${esc(y.replace(/^(\d+[.)]|[-•])\s*/,''))}</li>`).join('')}</ol>`:txt(v)};
+ const rs=get('research',x.researchId),reps=S.reports.filter(r=>r.experimentId===x.id).sort(byDate),jr=S.journal.filter(j=>(j.experimentIds||[]).includes(x.id)).sort(byDate);
+ const done=DONE.includes(x.status),imgs=(x.images||[]).filter(im=>safeSrc(im.src));
+ return `<article class="doc xp">
+ <div class="hd"><div><div class="rg">Fiche d’expérience — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille »${rs?' · '+esc(rs.name):''}</small></div><div class="stamp">${esc(x.status||'—')}</div></div>
+ <div class="rp-top"><div class="rp-no"><i>実</i><b>${esc(x.num||'?')}</b><small>expérience</small></div><div><span class="rp-k">${esc(fd(x.date))||'Sans date'}${x.domain?' · '+esc(x.domain):''}</span><h2 class="rr-t">${esc(x.name||'Sans nom')}${demoB(x)}</h2>${rs?`<p class="rp-sub">Programme : ${link('recherches','research',rs)}</p>`:''}</div></div>
+ <div class="id"><div><span>Chercheur</span>Ja Sôken</div><div><span>Sujet</span>Ja Sôken (soi-même)</div><div><span>Date</span>${esc(fd(x.date))||'—'}</div><div><span>Domaine</span>${esc(x.domain||'—')}</div><div><span>Statut</span>${esc(x.status||'—')}</div><div><span>Rapports</span>${reps.length}</div></div>
+ ${sec(0,'目的','Objectif',txt(x.objective))}
+ ${sec(0,'仮説','Hypothèse',lines(x.hypothesis).length?`<div class="rr-h">${lines(x.hypothesis).map((h,i)=>`<div><span>H${i+1}</span>${esc(h.replace(/^[-•\s]+/,''))}</div>`).join('')}</div>`:'')}
+ ${sec(0,'器材','Matériel utilisé',lines(x.material).length?`<div class="xp-mat">${String(x.material).split(/[;\n]/).map(y=>y.trim()).filter(Boolean).map(y=>`<span>${esc(y)}</span>`).join('')}</div>`:'')}
+ ${sec(0,'手順','Protocole expérimental',list(x.protocol))}
+ ${sec(0,'経過','Déroulement',txt(x.deroulement))}
+ ${sec(0,'所見','Observations',txt(x.observations))}
+ ${sec(0,'結果','Résultats',String(x.results||'').trim()?`<div class="rr-res"><p>${esc(x.results)}</p></div>`:`<div class="xp-wait">${done?'Résultats à saisir.':'En attente des résultats expérimentaux.'}</div>`)}
+ ${sec(0,'異常','Anomalies',lines(x.anomalies).length?`<ul class="jp-pb">${lines(x.anomalies).map(y=>`<li>${esc(y.replace(/^[-•\s]+/,''))}</li>`).join('')}</ul>`:'')}
+ ${sec(0,'結論','Conclusion',x.conclusion?`<div class="rp-concl">${esc(x.conclusion)}</div>`:'')}
+ ${sec(0,'次','Prochaine étape',lines(x.next).length?lines(x.next).map(y=>`<p class="rr-nx rp-next jp-nx">→ ${esc(y)}</p>`).join(''):'')}
+ ${sec(0,'図','Images et schémas',imgs.length?`<div class="xp-img">${imgs.map(im=>`<a href="${esc(safeSrc(im.src))}" target="_blank" rel="noopener"><img src="${esc(safeSrc(im.src))}" alt="${esc(im.name||'')}"><span>${esc(im.name||'')}</span></a>`).join('')}</div>`:'')}
+ ${sec(0,'資料','Pièces liées',reps.length||jr.length?`<div class="rr-docs">${reps.length?`<div><h5>Rapports</h5><div class="f"><div>${reps.map(r=>link('rapports','reports',r)).join(' ')}</div></div></div>`:''}${jr.length?`<div><h5>Journées</h5><div class="f"><div>${jr.map(j=>link('journal','journal',j)).join(' ')}</div></div></div>`:''}</div>`:(done?'<p class="chip red">Rapport manquant</p>':''))}
+ <div class="sign rp-sign"><span class="rp-dist">Sujet unique : le chercheur lui-même</span><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
 
 /* --- Rapports --- */
 const repLen=r=>{const s=[`Rapport n°${r.dossier||''} — ${r.title||''}`,r.date,r.classification,'Ja Sôken',plain(r.body),r.observations,r.conclusion,'Signature : Ja Sôken'].filter(Boolean).join('\n');return s.length};
