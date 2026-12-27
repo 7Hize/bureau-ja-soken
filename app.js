@@ -320,10 +320,26 @@ function vArchives(){
  const cur=get('archives',ui.sel.archives);
  return `${head('Archives','保管庫 · hokanko','Bibliothèque centrale : documents, notes, schémas, parchemins et recherches des parents.','<button class="btn red" data-new="archives">Ajouter un document</button>')}
  <div class="flt"><input id="afq" type="search" placeholder="Rechercher (titre, tag, contenu)" value="${esc(f.q)}"><select id="afc" aria-label="Catégorie"><option value="">Toutes les catégories</option><option ${f.c==='Dossiers des Origines'?'selected':''}>Dossiers des Origines</option>${CAT.map(c=>`<option ${f.c===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
- ${cur?`<div class="card" style="margin-bottom:18px">${detailHead('archives',cur)}<p class="row"><span class="chip">${esc(cur.category||'')}</span>${(cur.tags||[]).map(t=>`<span class="chip red">#${esc(t)}</span>`).join('')} ${link('recherches','research',get('research',cur.researchId))}</p>
- ${fileView(cur.file)}<div class="fields">${fieldBlock('Description',cur.description)}${richBlock('Contenu',cur.body)}</div></div>`:''}
+ ${cur?`<div class="rrbar">${detailHead('archives',cur,`<button class="btn sm ghost" data-sel="archives|">Refermer la pièce</button>`)}</div>${archPage(cur)}<div style="height:30px"></div>`:''}
  ${(()=>{const OD=OIDS.map(i=>dossier(i)).filter(d=>(!f.c||f.c==='Dossiers des Origines'||(f.c==='Recherches des parents'&&d.id!=='ja'))&&(!q||JSON.stringify(d).toLowerCase().includes(q)));return OD.length?`<h3 style="font-size:18px;margin:4px 0 10px">Dossiers des Origines <small class="hand" style="font-family:Inter">起源 · reliés à la rubrique Les Origines</small></h3><div class="rcards" style="margin-bottom:22px">${OD.map(d=>`<button class="acard" data-or-goto="${d.id}"><div class="th">${esc(d.kanji||OT[d.id].kanji)}</div><div class="b"><b>${esc(d.title)}</b><br><small class="empty">${esc(d.archive)} · ${esc(d.classification)} · ${d.sections.filter(filled).length}/${d.sections.length} sections${d.isNew?' · dossier vierge':''}</small></div></button>`).join('')}</div>`:''})()}
  <div class="rcards">${L.map(x=>{const s=x.file&&/^image\//.test(x.file.type||'')&&safeSrc(x.file.src);return `<button class="acard" data-sel="archives|${esc(x.id)}"><div class="th">${s?`<img src="${esc(s)}" alt="">`:esc(CATK[x.category]||'文')}</div><div class="b"><b>${esc(x.title||'Sans titre')}</b>${x.demo?' <span class="demo">SPÉCIMEN</span>':''}<br><small class="empty">${esc(x.category||'')} · ${esc(fds(x.date))}</small></div></button>`}).join('')||'<p class="empty">Aucun document archivé.</p>'}</div>`}
+function archPage(x){
+ const sec=(k,l,body)=>body?`<section class="rr-s"><h4><span class="rr-n">${R[si++]}</span><i>${k}</i>${l}</h4>${body}</section>`:'';
+ const R=['I','II','III','IV','V','VI'];let si=0;
+ const m=String(x.title||'').match(/^([A-Z]{2,6}-\d+[A-Z]?)\s*[—-]\s*(.*)$/),code=m?m[1]:'',ttl=m?m[2]:(x.title||'Sans titre');
+ const rs=get('research',x.researchId),k=CATK[x.category]||'文';
+ const f=x.file,src=f&&safeSrc(f.src),isImg=src&&/^image\//.test(f.type||'');
+ const sib=rs?S.archives.filter(a=>a.id!==x.id&&a.researchId===rs.id).sort(byDate).slice(0,6):[];
+ return `<article class="doc ar">
+ <div class="hd"><div><div class="rg">Archives du laboratoire — Ja Sôken</div><small>Konohagakure · Laboratoire « Le Fil et l’Aiguille » · Pièce ${esc(code||'non cotée')}</small></div><div class="stamp">${esc(x.category||'Document')}</div></div>
+ <div class="rp-top"><div class="rp-no"><i>保</i><b class="ar-k">${esc(k)}</b><small>${esc(code||'pièce')}</small></div><div><span class="rp-k">${esc(fd(x.date))||'Sans date'}${x.category?' · '+esc(x.category):''}</span><h2 class="rr-t">${esc(ttl)}${demoB(x)}</h2>${rs?`<p class="rp-sub">Versée au programme ${link('recherches','research',rs)}</p>`:''}</div></div>
+ <div class="id"><div><span>Cote</span>${esc(code||'—')}</div><div><span>Date</span>${esc(fd(x.date))||'—'}</div><div><span>Catégorie</span>${esc(x.category||'—')}</div><div><span>Programme</span>${rs?esc(rs.name):'—'}</div><div><span>Archiviste</span>Ja Sôken</div><div><span>Pièce jointe</span>${f?(isImg?'image':'fichier'):'aucune'}</div></div>
+ ${(x.tags||[]).length?`<p class="ar-tags">${x.tags.map(t=>`<span class="chip red">#${esc(t)}</span>`).join(' ')}</p>`:''}
+ ${sec('概要','Description',x.description?`<div class="rr-p">${esc(x.description)}</div>`:'')}
+ ${sec('図','Pièce jointe',src?(isImg?`<a class="ar-img" href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(f.name||ttl)}"><span>${esc(f.name||ttl)}</span></a>`:`<div class="f"><div><a href="${esc(src)}" target="_blank" rel="noopener">Ouvrir le fichier : ${esc(f.name||'pièce jointe')}</a></div></div>`):'')}
+ ${x.body&&(plain(x.body).trim()||/<img|<table/.test(x.body))?sec('本文','Contenu de la pièce',`<div class="wrapbox rich">${clean(x.body)}</div>`):''}
+ ${sec('資料','Autres pièces du même programme',sib.length?`<div class="f"><div>${sib.map(a=>link('archives','archives',a)).join(' ')}</div></div>`:'')}
+ <div class="sign rp-sign"><span class="rp-dist">Archive scellée · consultation sur place</span><span class="s">Ja Sôken</span><span class="hanko">縫</span></div></article>`}
 function fileView(f){if(!f)return'';const s=safeSrc(f.src);if(!s)return'';return /^image\//.test(f.type||'')?`<p><a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="${esc(f.name||'')}" style="max-width:100%;max-height:420px;border:1px solid var(--line)"></a></p>`:`<p><a href="${esc(s)}" target="_blank" rel="noopener">Ouvrir le fichier : ${esc(f.name||'pièce jointe')}</a></p>`}
 
 /* --- Calendrier --- */
@@ -469,7 +485,7 @@ document.addEventListener('click',async e=>{
  if(t.dataset.new){const pre={};if(t.dataset.pre){const[k,v]=t.dataset.pre.split('|');pre[k]=v}openEditor(t.dataset.new,null,pre);return}
  if(t.dataset.edit){const[c,id]=t.dataset.edit.split('|');openEditor(c,get(c,id));return}
  if(t.dataset.del){const[c,id]=t.dataset.del.split('|');const x=get(c,id);confirmBox(`Supprimer définitivement « ${esc(T(c,x))} » ? Cette action ne peut pas être annulée (pense à exporter une sauvegarde).`,async()=>{await del(c,id);delete ui.sel[c];toast('Supprimé.')});return}
- if(t.dataset.sel){const[c,id]=t.dataset.sel.split('|');ui.sel[c]=id;render();return}
+ if(t.dataset.sel){const[c,id]=t.dataset.sel.split('|');ui.sel[c]=id;render();if(c==='archives'&&id)document.querySelector('.rrbar')?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(t.dataset.day){ui.day=t.dataset.day;render();return}
  if(t.dataset.mkrep){const ex=get('experiments',t.dataset.mkrep);openEditor('reports',null,{experimentId:ex.id,researchId:ex.researchId||'',title:ex.name||'',date:ex.date||today(),observations:ex.observations||'',conclusion:ex.conclusion||'',status:String(ex.results||'').trim()?'Brouillon':'En attente de résultats'});return}
  if(t.dataset.exprep){const r=get('reports',t.dataset.exprep);saveFile('rapport-'+(r.dossier||'x')+'-ja-soken.html',printDoc('Rapport n°'+(r.dossier||''),docHTML(r)),'text/html');return}

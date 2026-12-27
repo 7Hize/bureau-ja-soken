@@ -707,3 +707,19 @@ body{font-size:15.5px}
 .xp-img img{display:block;width:150px;height:120px;object-fit:cover;filter:sepia(.3)}
 .xp-img span{position:absolute;left:8px;right:8px;bottom:5px;font:15px Caveat,cursive;color:#2a1d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rr-docs .f{border:0;padding:0}
+
+/* ---------- pièce d'archive ---------- */
+.doc.ar{max-width:none;transform:rotate(.12deg);margin-bottom:6px}
+.doc.ar .rp-no{background:linear-gradient(170deg,#3a2a1e,#1e150f)}
+.doc.ar .rp-no .ar-k{font:400 40px/1 var(--k)!important;color:#f08a7c}
+.doc.ar .rp-no small{font-size:9.5px;letter-spacing:.1em}
+.ar-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#view a.ar-img{display:inline-block;border:0;background:#d6cbb6;padding:10px 10px 34px;position:relative;box-shadow:0 10px 16px -6px #000c;transform:rotate(-1.5deg);max-width:100%}
+.ar-img img{display:block;max-width:min(100%,560px);max-height:420px;object-fit:contain;filter:sepia(.25)}
+.ar-img span{position:absolute;left:12px;right:12px;bottom:7px;font:18px Caveat,cursive;font-weight:700;color:#2a1d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc.ar .rich h3{display:table;font:700 12px Inter!important;letter-spacing:.14em;text-transform:uppercase;background:var(--dbox);color:var(--dlab)!important;padding:6px 12px 5px;margin:20px 0 8px}
+.doc.ar .rich{font-size:15.5px;line-height:1.75}
+/* grille des archives : fiches plus nettes */
+.acard .b{padding:12px 14px 14px}
+.acard b{font-size:15px;font-weight:700}
+.acard .th{height:110px;font-size:52px;color:#8d241866}
