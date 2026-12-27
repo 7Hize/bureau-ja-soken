@@ -796,3 +796,4 @@ body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
 .rr-tab td{background:#5a432e1f!important}
 .rr-tab tr:nth-child(even) td{background:#5a432e33!important}
 .doc table td,.rich td{background:#5a432e1f}
+.rr-tab td:first-child{background:#2c2018!important;color:#fff3e3!important;text-align:center;border-color:#5a432e!important}
