@@ -670,3 +670,7 @@ body{font-size:15.5px}
 .nav a.on::before{display:none}
 .nav a.on{transform:rotate(var(--r,0deg));box-shadow:none}
 .nav a,.nav a:hover,.nav a.on{margin-right:26px}
+/* chiffres : même police que les numéros des Origines */
+.proj .seal b,.stat b,.ppr.stat b,.rr-g b,.rr-k b,.rp-no b,.cal button b,.rr-w,.rr-tab td:first-child,.rr-ol li::before{font-family:Inter!important;font-weight:800!important;letter-spacing:-.02em}
+.proj .seal b{font-size:28px}
+.ppr.stat b{font-size:46px}
