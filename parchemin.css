@@ -1,3 +1,4 @@
+@font-face{font-family:"Reggae One";font-weight:100 900;font-display:swap;src:url(fonts/outfit-800.woff2) format("woff2")}
 /* ---------- police du texte : Outfit (libre, OFL), plus grasse ---------- */
 @font-face{font-family:"Inter";font-weight:100 449;font-display:swap;src:url(fonts/outfit-500.woff2) format("woff2")}
 @font-face{font-family:"Inter";font-weight:450 549;font-display:swap;src:url(fonts/outfit-600.woff2) format("woff2")}
@@ -814,3 +815,7 @@ body.ro .cd-ev{display:none}body.ro .cd-ro{display:block}
 #view[data-v="bureau"] .ppr h3,#view[data-v="bureau"] .proj h3{font-family:Inter!important;font-weight:800!important;letter-spacing:-.01em}
 #view[data-v="bureau"] .proj h3{font-size:28px}
 #view[data-v="bureau"] .ppr h3{font-size:21px}
+
+/* titres : Outfit ExtraBold partout */
+h1,h2,h3,.rg{letter-spacing:-.01em}
+#view[data-v="calendrier"] :is(h2,h3,.calm b,.cd-it a,.cd-ev,.cd-ro,.wk b){-webkit-text-stroke:0}
